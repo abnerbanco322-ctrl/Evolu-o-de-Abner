@@ -9,8 +9,8 @@
   function normalizeAppearance(saved){
     const p=defaults();
     try {if(!saved||typeof saved!=='object')return p;
-      if(['tech','fitness','aurora'].includes(saved.theme))p.theme=saved.theme;
-      if(['default','mint','blue','violet','orange','pink'].includes(saved.accent))p.accent=saved.accent;
+      if(["tech", "fitness", "aurora", "ocean", "sunset", "rose", "forest", "midnight", "lavender", "ruby", "gold", "ice", "coffee", "graphite", "neon", "peach", "plum", "teal"].includes(saved.theme))p.theme=saved.theme;
+      if(["default", "mint", "blue", "violet", "orange", "pink", "cyan", "teal", "emerald", "lime", "yellow", "gold", "amber", "coral", "red", "magenta", "lavender", "indigo", "sky", "ice", "peach", "sand", "silver", "white", "olive", "salmon"].includes(saved.accent))p.accent=saved.accent;
       for(const k of ['glass','motion','splash','compact'])if(typeof saved[k]==='boolean')p[k]=saved[k];
       if(Array.isArray(saved.order))p.order=[...new Set([...saved.order.filter(k=>order.includes(k)),...order])];
       if(Array.isArray(saved.hidden))p.hidden=[...new Set(saved.hidden.filter(k=>order.includes(k)))].slice(0,order.length-1);
@@ -25,7 +25,7 @@
     for(const k of ['theme','accent','glass','motion','compact'])root.dataset[k]=String(prefs[k]);
     document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
     document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===prefs.theme)));
-    el('accent-choice').value=prefs.accent;
+    el('accent-choice').value=prefs.accent; document.querySelectorAll('[data-accent-chip]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accentChip===prefs.accent)));
     for(const k of ['glass','motion','splash','compact'])el(k+'-choice').checked=prefs[k];
     const grid=el('dashboard-grid');
     grid.classList.toggle('custom-order',prefs.order.some((k,i)=>k!==order[i])||prefs.hidden.length>0);
@@ -37,6 +37,7 @@
   }
   function change(){apply();persistAppearance();}
   document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{prefs.theme=b.dataset.themeChoice;change();}));
+  for(const [k,label,color] of [["mint", "Verde menta", "#69efae"], ["blue", "Azul elétrico", "#81c6ff"], ["violet", "Violeta", "#c0aaff"], ["orange", "Laranja", "#ffc08a"], ["pink", "Rosa", "#ff9ec5"], ["cyan", "Ciano", "#66e5ee"], ["teal", "Turquesa", "#55dec2"], ["emerald", "Esmeralda", "#78e69e"], ["lime", "Lima", "#c1f478"], ["yellow", "Amarelo", "#f7de78"], ["gold", "Dourado", "#eac27a"], ["amber", "Âmbar", "#ffcf71"], ["coral", "Coral", "#ffa09a"], ["red", "Vermelho", "#ff929c"], ["magenta", "Magenta", "#f59ce8"], ["lavender", "Lavanda", "#d7baff"], ["indigo", "Índigo", "#aeb9ff"], ["sky", "Azul céu", "#a4ddff"], ["ice", "Gelo", "#c1edf9"], ["peach", "Pêssego", "#ffc7ad"], ["sand", "Areia", "#e2c6a4"], ["silver", "Prata", "#d1d5db"], ["white", "Branco", "#f4f6f9"], ["olive", "Oliva", "#c3d38e"], ["salmon", "Salmão", "#ffb3a7"]]){const b=document.createElement('button');b.type='button';b.className='accent-chip';b.dataset.accentChip=k;b.style.setProperty('--chip',color);b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{prefs.accent=k;change();});el('accent-preview').append(b);}
   el('accent-choice').addEventListener('change',e=>{prefs.accent=e.target.value;change();});
   for(const k of ['glass','motion','splash','compact'])el(k+'-choice').addEventListener('change',e=>{prefs[k]=e.target.checked;change();});
   el('card-options').addEventListener('change',e=>{const k=e.target.dataset.visible;if(!k)return;if(e.target.checked)prefs.hidden=prefs.hidden.filter(x=>x!==k);else if(prefs.hidden.length<order.length-1)prefs.hidden.push(k);else{e.target.checked=true;toast('Mantenha pelo menos um card visível.');return;}change();el('card-options').querySelector(`[data-visible="${k}"]`)?.focus();});

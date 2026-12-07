@@ -165,6 +165,7 @@ function migrateSettings(data) {
         treatmentReminder: hasTreatment,
         ...old,
         onboarding: old.onboarding ?? (normalizeName(old.name) || days.length || data.foods.length ? 'done' : 'new')};
+    if (globalThis.EvoluaReminderRules && old.reminders !== undefined) data.settings.reminders = globalThis.EvoluaReminderRules.normalize(old.reminders);
     return data;
 }
 function applicationDue(settings, date, hasRecord) {
@@ -622,6 +623,7 @@ function switchTab(tab) {
         'home',
         'history',
         'evolution',
+        'reminders',
         'settings'
     ];
 
@@ -661,7 +663,7 @@ function switchTab(tab) {
 
     render();
 
-    window.scrollTo(0, 0);
+    window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 
 
@@ -1338,6 +1340,7 @@ function render() {
     renderSettings();
     window.EvoluaVisual?.refresh();
     globalThis.EvoluaSafety?.refresh();
+    globalThis.EvoluaReminders?.refresh();
 }
 
 

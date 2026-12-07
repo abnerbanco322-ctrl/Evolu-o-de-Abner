@@ -1,7 +1,7 @@
 /* Evolua 2.7 — segurança, backups e instalação. */
 (() => {
 'use strict';
-const VERSION='2.7', META='evolua.device.v24', RECOVERY='evolua.recovery.v24';
+const VERSION='2.8', META='evolua.device.v24', RECOVERY='evolua.recovery.v24';
 const LIMIT=20*1024*1024, ITERATIONS=600000;
 const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
@@ -41,7 +41,7 @@ function resetTotal(){
 $('reset-total').onclick=resetTotal;
 // Abas da mesma versão recarregam ao detectar a remoção do perfil.
 window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&e.key===KEY&&e.newValue===null&&e.oldValue!==null)location.reload();});
-let offlineReady=false, registration=null, installPrompt=null;
+let offlineReady=false, registration=null, installPrompt=null, persistentGranted=null, updateKnown=false;
 function refresh(){
     $('backup-interval').value=state.settings.backupInterval??15;
     $('last-backup').textContent=validDate(meta.lastExport)?`Última exportação iniciada: ${fmtDate(meta.lastExport)}. Confira se o arquivo foi salvo.`:'Nenhuma exportação iniciada.';
@@ -54,6 +54,7 @@ function refresh(){
     $('recovery-status').textContent=valid?`Cópia anterior: ${new Date(r.created).toLocaleString('pt-BR')} · ${counts(r.data)}.`:'Nenhuma cópia de emergência disponível.';
     $('storage-summary').textContent=`${counts(state)}. Dados atuais: ${(new TextEncoder().encode(JSON.stringify(state)).length/1024).toFixed(1)} KB (sem contar cache e cópias).`;
     $('offline-status').textContent=`${navigator.onLine?'Conectado à internet':'Sem conexão'} · ${offlineReady?'arquivos do app disponíveis offline':'offline ainda não confirmado'}.`;
+    globalThis.EvoluaReminders?.refresh();
 }
 $('backup-reminder-form').onsubmit=e=>{e.preventDefault();const n=Number($('backup-interval').value);if(!Number.isSafeInteger(n)||n<0||n>3650)return toast('Informe de 0 a 3650 dias.');const next=clone();next.settings.backupInterval=n;if(persist(next)){refresh();toast('Lembrete salvo.');}};
 $('dismiss-backup').onclick=()=>{meta.snooze=today();saveMeta();refresh();};
@@ -83,18 +84,18 @@ $('recover-local').onclick=()=>{try{const r=read(RECOVERY);if(!r)throw Error('N�
 function cell(v){let s=String(v??'');if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function makeCSV(x){const rows=[['Data','Peso (kg)','Água (ml)','Calorias estimadas (kcal)','Proteínas (g)','Refeições registradas','Refeições e observações','Medicamento','Hora da aplicação','Dose','Observações da aplicação']];for(const [date,d] of Object.entries(x.days).sort(([a],[b])=>a.localeCompare(b))){const t=totalsFor(d);const meals=Object.entries(d.meals).map(([id,m])=>`${MEALS.find(a=>a.id===id)?.name||id}: ${m.status==='skipped'?'Não realizada':m.items.map(i=>`${i.name} (${i.grams} g)`).join(', ')} ${m.note}`.trim()).join(' | ');rows.push([date,d.weight,d.water??0,t.count?t.kcal.toFixed(1).replace('.',','):'',t.count?t.protein.toFixed(1).replace('.',','):'',Object.keys(d.meals).length,meals,d.treatment?.medication,d.treatment?.time,d.treatment?.dose,d.treatment?.notes]);}return '\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n');}
 $('export-csv').onclick=()=>{if(storageBlocked)return alert('Armazenamento bloqueado.');download(makeCSV(state),backupFilename(profileName(),today()).replace('.json','.csv'),'text/csv;charset=utf-8');toast('Relatório CSV gerado. Contém dados pessoais.');};
-async function persistence(request=false){const out=$('storage-status');try{if(!navigator.storage?.persisted)throw Error();const granted=request&&navigator.storage.persist?await navigator.storage.persist():await navigator.storage.persisted();const estimate=await navigator.storage.estimate?.();out.textContent=(granted?'Armazenamento persistente concedido.':'Armazenamento padrão — o navegador pode limpar dados.')+(estimate?.usage!==undefined?` Uso da origem: ${(estimate.usage/1024).toFixed(0)} KB.`:'');}catch{out.textContent='Persistência não suportada ou não verificável neste navegador.';}}
+async function persistence(request=false){const out=$('storage-status');try{if(!navigator.storage?.persisted)throw Error();const granted=request&&navigator.storage.persist?await navigator.storage.persist():await navigator.storage.persisted();persistentGranted=granted;const estimate=await navigator.storage.estimate?.();out.textContent=(granted?'Armazenamento persistente concedido.':'Armazenamento padrão — o navegador pode limpar dados.')+(estimate?.usage!==undefined?` Uso da origem: ${(estimate.usage/1024).toFixed(0)} KB.`:'');}catch{persistentGranted=null;out.textContent='Persistência não suportada ou não verificável neste navegador.';}globalThis.EvoluaReminders?.refresh();}
 $('request-persistence').onclick=()=>persistence(true);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('install-help').hidden=false;$('install-help').textContent='Instalação concluída.';});
 $('install-app').onclick=async()=>{const help=$('install-help');help.hidden=false;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){help.textContent='O Evolua já está aberto como aplicativo.';return;}if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();const choice=await p.userChoice;help.textContent=choice.outcome==='accepted'?'Instalação solicitada.':'Instalação cancelada.';return;}catch{}}help.textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)?'No Safari: toque em Compartilhar, depois Adicionar à Tela de Início.':'No Chrome/Edge: abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, se disponível.';};
-async function checkOffline(){try{offlineReady=!!navigator.serviceWorker?.controller&&!!registration?.active&&await caches.has('evolua-shell-v11');}catch{offlineReady=false;}refresh();}
-function offerUpdate(){ $('version-banner').hidden=false; }
+async function checkOffline(){try{offlineReady=!!navigator.serviceWorker?.controller&&!!registration?.active&&await caches.has('evolua-shell-v12');}catch{offlineReady=false;}refresh();}
+function offerUpdate(){ $('version-banner').hidden=false; updateKnown=true;globalThis.EvoluaReminders?.refresh(); }
 let reloading=false;
 $('update-app').onclick=()=>{if(registration?.waiting){reloading=true;registration.waiting.postMessage({type:'SKIP_WAITING'});}else location.reload();};
-async function pwa(){if(!('serviceWorker'in navigator)||!window.isSecureContext||!['http:','https:'].includes(location.protocol))return;try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});if(registration.waiting)offerUpdate();registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)offerUpdate();if(worker.state==='activated')checkOffline();});});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload();else checkOffline();});await navigator.serviceWorker.ready;checkOffline();}catch{refresh();}}
+async function pwa(){if(!('serviceWorker'in navigator)||!window.isSecureContext||!['http:','https:'].includes(location.protocol))return;try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});updateKnown=!!registration.active;globalThis.EvoluaReminders?.refresh();if(registration.waiting)offerUpdate();registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)offerUpdate();if(worker.state==='activated')checkOffline();});});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload();else checkOffline();});await navigator.serviceWorker.ready;checkOffline();}catch{refresh();}}
 window.addEventListener('online',()=>{refresh();registration?.update().catch(()=>{});});window.addEventListener('offline',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();registration?.update().catch(()=>{});}});
-window.EvoluaSafety={beforeSave,clearRecovery,refresh};
+window.EvoluaSafety={beforeSave,clearRecovery,refresh,reminderInfo:()=>({backupBase:validDate(meta.lastExport)?meta.lastExport:meta.started,lastExport:meta.lastExport||null,backupSnooze:meta.snooze||null,persisted:persistentGranted,update:!$('version-banner').hidden,updateKnown,version:VERSION})};
 // Exportar funções puras somente para os testes locais, sem acesso a registros pela API.
 if(globalThis.__EVOLUA_TEST__===true)window.EvoluaSafetyTest={encrypt,decrypt,makeCSV,cell,stats,preview};
 refresh();persistence();pwa();

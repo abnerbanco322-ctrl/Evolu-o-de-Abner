@@ -88,7 +88,7 @@ disable.onclick=async()=>{
   catch{say('Não foi possível confirmar a desativação. Tente novamente.');}
   finally{busy=false;const message=status.textContent;render();if(!subscribed())say(message);}
 };
-window.EvoluaPush={requiresReset:()=>['on','prepared'].includes(read()),reset:async()=>{await stop();}};
+window.EvoluaPush={status:()=>os?subscribed():read()==='on'?null:false,requiresReset:()=>['on','prepared'].includes(read()),reset:async()=>{await stop();}};
 window.addEventListener('online',render);window.addEventListener('offline',render);
 render();if(read()==='on')load();
 if(globalThis.__EVOLUA_TEST__===true)window.EvoluaPushTest={initOptions,supportedOrigin,subscribed};
