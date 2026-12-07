@@ -1,0 +1,98 @@
+EVOLUA — versão 1.1
+===================
+
+COMO TESTAR NO WINDOWS
+1. Extraia o ZIP em uma pasta de sua preferência.
+2. Abra a pasta Evolua no VS Code (Arquivo > Abrir pasta).
+3. Abra o terminal integrado e execute:
+   py -m http.server 8000
+4. No Chrome ou Edge, abra: http://localhost:8000
+5. Para parar o servidor, pressione Ctrl+C no terminal.
+
+Não é necessário instalar Flask, Node.js, npm ou bibliotecas.
+Para evitar perda de dados, use sempre o mesmo endereço e porta durante os testes.
+
+ARQUIVOS
+index.html     estrutura das telas
+style.css      aparência (cores e espaçamento nas variáveis :root do início)
+app.js         interface, lógica, cálculos e LocalStorage
+foods-extra.js catálogo complementar de alimentos
+meal-tools.js  interpretação de texto e conversões de medidas
+TESTES.js      testes automatizados opcionais (node TESTES.js)
+manifest.json  configuração para instalação como PWA
+sw.js          cache offline (incremente CACHE ao atualizar o projeto)
+assets/        ícones
+
+PARA USAR NO IPHONE
+Hospede os arquivos em um site HTTPS, por exemplo GitHub Pages de um repositório público gratuito. Abra o endereço no Safari, toque em Compartilhar > Adicionar à Tela de Início e confirme. Abra o app instalado enquanto estiver conectado à internet para carregar os arquivos e habilitar o cache. Depois teste o modo avião. O endereço localhost no notebook não é acessível diretamente no iPhone. O armazenamento é separado entre dispositivos e origens; para transferir registros, exporte e importe o JSON. Não publique backups ou dados pessoais no GitHub.
+
+DECISÕES DA VERSÃO 1
+- Nome provisório Evolua, tema escuro com detalhes verdes e azuis.
+- Todas as quatro refeições aceitam alimentos, texto livre e estimativas de calorias e proteínas. Registros antigos somente em texto permanecem válidos e não entram nas somas.
+- Catálogo local de 283 alimentos: 31 originais e 252 novos, incluindo variações de preparo. Os valores adicionais são estimativas genéricas arredondadas, NÃO uma transcrição validada da TACO. Referência oficial para conferir valores: https://nepa.unicamp.br/ (TACO, 4ª edição). Prefira o rótulo do produto para alimentos industrializados.
+- Digite uma refeição completa (ex.: 150g de arroz, duas colheres de feijão e dois ovos fritos), toque em Interpretar refeição e confirme cada alimento e peso. Use vírgulas ou quebras de linha para separar itens. O reconhecimento é por regras e busca aproximada, não IA generativa. Pode errar e não interpreta toda frase possível.
+- Medidas caseiras: colheres, conchas, xícaras, fatias, unidades, copos etc. Conversões dependem do alimento e são estimativas; quando não houver referência, informe o peso. Para bebidas em lata, confirme o volume (energéticos variam). Preparo é escolhido pela variante do catálogo; não se presume um acréscimo fixo de óleo.
+- Voz: botão Falar utiliza SpeechRecognition quando oferecido pelo navegador em contexto seguro. Pode exigir internet, permissão e processamento externo de áudio pelo navegador. Se indisponível, use o ditado nativo do teclado do iPhone. Não há gravação de áudio no app.
+- Para preservar dados, mantenha o mesmo endereço/porta/origem e a chave evolua.data.v1. Exporte um backup antes de substituir os arquivos. O cache PWA foi atualizado para v2; reabra online para carregar a atualização.
+- A cada três dias depois da última pesagem efetivamente registrada, o dashboard mostra um aviso; se atrasar, permanece pendente. O intervalo começa de novo ao registrar outra pesagem.
+- Relatório semanal: segunda a domingo, compara a última pesagem com a última da semana anterior. Sem dados em uma das semanas, não calcula a variação. Semana em andamento é identificada. Variação negativa = redução; positiva = aumento.
+- Quinta-feira é marcada no calendário; registro da aplicação é manual, com campo de dose conforme prescrição e observações opcionais. Não orienta dose ou alterações no tratamento.
+- Água: registro por dia e meta opcional, definida pelo usuário (sem valor recomendado automático).
+- Avisos dentro do aplicativo, sem notificações push em segundo plano.
+- LocalStorage pode ser apagado pelo sistema, pelo usuário ou pela reinstalação. Exporte backups regularmente e guarde-os em local privado. Não existe sincronização automática nem criptografia adicional pelo app.
+- Dados iniciais vazios; nenhum peso, dose ou refeição fictícia é salvo.
+
+TESTES
+Sintaxe JavaScript e testes automatizados de catálogo, reconhecimento, medidas, cálculos e compatibilidade do backup v1 verificados com Node.js. Execute node TESTES.js se tiver Node instalado. O ambiente de teste bloqueou a navegação local no navegador; não foi possível verificar interface completa, microfone, cache offline ou instalação no iPhone. Teste no seu dispositivo antes de depender do app. Os registros de exemplo dos testes existem somente em memória durante a execução; não são gravados no aplicativo.
+
+============================================================
+EVOLUA 2.0 — DARK TECH + FITNESS
+============================================================
+
+NOVO VISUAL
+- Tela inicial com anéis de registro de refeições e hidratação.
+  O anel de água usa somente a meta configurada por você. Refeições
+  registradas (inclusive não realizadas) contam como registros, não
+  como avaliação de desempenho.
+- Navegação lateral e painel de duas colunas em telas a partir de 1000 px;
+  navegação inferior no celular e tablet.
+- Ajustes > Aparência: Dark Tech (padrão), Fitness e Aurora;
+  cor de destaque, vidro, animações, abertura e modo compacto.
+- Ajustes > Organizar cards: mostrar, ocultar, subir e descer módulos.
+  O botão de restaurar aparência não apaga seus registros.
+- Evolução: toque/clique no gráfico de peso ou mova o seletor para
+  consultar cada pesagem. Gráfico de calorias, proteínas e água com
+  seleção de dia e períodos de 7 e 30 dias. Dias sem cálculos não
+  são considerados calorias/proteínas zero.
+- Respeita a preferência do sistema por movimento reduzido.
+
+ATUALIZAÇÃO SEM PERDER DADOS
+1. Na versão 1.1, abra Ajustes > Exportar backup JSON. Guarde o arquivo.
+2. Extraia este ZIP. Substitua os arquivos da versão anterior pela pasta
+   Evolua atualizada, sem apagar os dados do navegador.
+3. Use o mesmo endereço, protocolo e porta de antes. O LocalStorage
+   depende da origem do site e do navegador/perfil. Se mudar a origem
+   ou o dispositivo, restaure o backup em Ajustes > Restaurar backup JSON.
+4. Para rodar localmente, na pasta Evolua: py -m http.server 8000
+   e acesse http://localhost:8000 (ou a porta que você já usava).
+5. Se a versão antiga aparecer, feche e reabra o app e recarregue com
+   internet. O service worker tem cache novo (evolua-shell-v3).
+   Não limpe os dados do site antes de exportar um backup.
+
+A chave de dados evolua.data.v1 e o formato JSON foram mantidos.
+A aparência fica em evolua.appearance.v2, separada dos registros;
+ela não está incluída no backup nutricional/diário da versão 1.1.
+O ZIP contém o código, não os seus registros pessoais.
+Não há sincronização automática entre dispositivos.
+
+VALIDAÇÃO
+- node TESTES.js: catálogo de 283 alimentos, interpretação de refeições,
+  medidas, correções, totais e compatibilidade de backup passaram.
+- Chromium: interface em 1440 e 390 px, navegação, anéis, gráficos,
+  temas, ajustes, ordenação/ocultação/restauração de cards, registro de
+  água, interpretação e salvamento de uma refeição, sem erros JS.
+  Teste feito carregando HTML/CSS/JS diretamente com LocalStorage
+  simulado e registros fictícios (servidor bloqueado no ambiente).
+- Não foi possível validar o cache offline real, o microfone nem o
+  Safari/iPhone físico. O reconhecimento de voz e a lógica de dados
+  continuam os da versão 1.1. Valores nutricionais são estimativas.

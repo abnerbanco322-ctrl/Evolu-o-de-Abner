@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<!-- Configurações gerais -->
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<!-- Configurações do PWA -->
+<meta content="#0b0e12" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<title>Evolua — Seu ritmo, sua evolução</title>
+<!-- Arquivos externos -->
+<link href="style.css" rel="stylesheet"/>
+<link href="manifest.json" rel="manifest"/>
+<link href="assets/icon-192.png" rel="apple-touch-icon"/>
+<script defer="" src="foods-extra.js"></script>
+<script defer="" src="meal-tools.js"></script>
+<script defer="" src="app.js"></script>
+<link href="visual.css" rel="stylesheet"/><script defer="" src="visual.js"></script></head>
+<body><div aria-hidden="true" class="splash" hidden="" id="splash"><div class="splash-mark"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"></path></svg></div><strong>Evolua<span>.</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small><div class="splash-line"></div></div>
+<div class="shell">
+<!-- =========================================
+             01. CABEÇALHO
+        ========================================== -->
+<header class="top">
+<div class="brand">
+<span aria-hidden="true" class="logo"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"></path></svg></span>
+<div>
+<strong>Evolua<span>.</span></strong>
+<small>MEU DIÁRIO PESSOAL</small>
+</div>
+</div>
+<button aria-label="Configurações" class="icon-button" data-tab="settings"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.2 1.6 1.2-2 3.4-1.9-.7-.2.1-1.9 1-.3 2h-4l-.3-2-1.9-1-.2-.1-1.9.7-2-3.4L6 15.2v-2.4l-1.6-1.2 2-3.4 1.9.7 2.2-1.2.3-2h4l.3 2 2.2 1.2 1.9-.7 2 3.4-1.6 1.2z" transform="translate(0 -2)"></path></svg></button>
+</header>
+<!-- Aviso de armazenamento -->
+<div class="notice" hidden="" id="storage-warning" role="alert">
+</div>
+<main>
+<!-- =====================================
+                 02. TELA INICIAL — DASHBOARD
+            ====================================== -->
+<section class="page" id="home">
+<!-- Apresentação -->
+<div class="intro hero"><div class="hero-copy"><p class="eyebrow"><span class="live-dot"></span> SEU ESPAÇO PESSOAL</p><h1>Um dia de cada vez<span>.</span></h1><p>Acompanhe sua rotina, do seu jeito.</p></div><div class="hero-date"><span>DATA SELECIONADA</span><strong id="hero-date">—</strong><button class="text-button" data-tab="settings">Personalizar <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button></div></div>
+<!-- =============================
+                     CALENDÁRIO SEMANAL
+                ============================== -->
+
+<!-- =============================
+                     VISÃO GERAL
+                ============================== -->
+
+
+<!-- Lembrete de pesagem -->
+
+<!-- =============================
+                     REFEIÇÕES DIÁRIAS
+                ============================== -->
+
+<!-- Refeições geradas pelo JavaScript -->
+
+<!-- =============================
+                     CONTROLE DE HIDRATAÇÃO
+                ============================== -->
+
+<!-- =============================
+                     ACOMPANHAMENTO DO MOUNJARO
+                ============================== -->
+
+<div class="dashboard-grid" id="dashboard-grid"><section aria-label="Calendário" class="dashboard-block block-calendar" data-card="calendar"><div class="card calendar">
+<div class="section-head">
+<button aria-label="Semana anterior" class="icon-button" id="prev-week"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+<strong id="month-label"></strong>
+<button aria-label="Próxima semana" class="icon-button" id="next-week"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+</div>
+<!-- Dias da semana gerados pelo JavaScript -->
+<div class="week" id="week"></div>
+<div class="section-head calendar-bottom">
+<label class="muted" for="date-picker">
+                            Dia selecionado
+                        </label>
+<input id="date-picker" type="date"/>
+<button class="text-button" id="today">
+                            Hoje
+                        </button>
+</div>
+</div></section><section aria-label="Visão geral" class="dashboard-block block-overview" data-card="overview"><div class="section-head heading">
+<h2>Visão geral</h2>
+<span class="muted" id="selected-label">
+</span>
+</div><div class="daily-rings"><svg aria-label="Acompanhamento dos registros do dia" class="rings-svg" id="daily-rings-svg" role="img" viewbox="0 0 128 128"><circle class="ring-track" cx="64" cy="64" r="51"></circle><circle class="ring-value ring-meals" cx="64" cy="64" id="ring-meals" pathlength="100" r="51" stroke-dasharray="0 100"></circle><circle class="ring-track water-track" cx="64" cy="64" r="35"></circle><circle class="ring-value ring-water" cx="64" cy="64" id="ring-water" pathlength="100" r="35" stroke-dasharray="0 100"></circle><text class="ring-center" id="ring-count" x="64" y="62">0/4</text><text class="ring-sub" x="64" y="76">registros</text></svg><div class="ring-legend"><div><i class="legend-dot meals-dot"></i><span>Refeições<strong id="ring-meal-label">0 de 4 registradas</strong></span></div><div><i class="legend-dot water-dot"></i><span>Hidratação<strong id="ring-water-label">Sem meta</strong></span></div><small>Anéis de acompanhamento, não de desempenho.</small></div></div><div class="summary-grid">
+<!-- Último peso registrado -->
+<article class="card metric">
+<span class="metric-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><path d="M7 9a6 6 0 0 1 10 0m-5 3 2-4"></path></svg></span>
+<span class="muted">Último peso</span>
+<strong class="big" id="current-weight">
+                            —
+                        </strong>
+<small id="weight-date">
+                            Sem registros
+                        </small>
+<button class="text-button" id="add-weight">
+                            Registrar peso +
+                        </button>
+</article>
+<!-- Calorias registradas -->
+<article class="card metric">
+<span class="metric-icon blue"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 22c-5 0-8-3-8-7 0-4 3-6 4-9 1 3 2 4 3 4 3-3 3-6 3-8 5 4 7 8 6 13-1 4-4 7-8 7z"></path><path d="M12 22c-4-2-4-5 0-8 4 3 4 6 0 8z"></path></svg></span>
+<span class="muted">
+                            Calorias registradas
+                        </span>
+<strong class="big" id="day-calories">
+                            —
+                        </strong>
+<small id="day-protein">Sem refeições calculadas</small>
+<small>Total parcial se houver registros sem cálculo.</small>
+</article>
+</div><div class="notice" hidden="" id="weight-reminder">
+</div></section><section aria-label="Refeições" class="dashboard-block block-meals" data-card="meals"><div class="section-head heading">
+<h2>Refeições</h2>
+<span class="muted" id="meal-count">
+</span>
+</div><div class="meal-list" id="meal-list"></div></section><section aria-label="Hidratação" class="dashboard-block block-water" data-card="water"><article class="card water-card">
+<div class="section-head">
+<div>
+<p class="eyebrow blue-text">
+                                HIDRATAÇÃO
+                            </p>
+<h2>Consumo de água</h2>
+</div>
+<span class="water-symbol"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13z"></path><path d="M9 16a3 3 0 0 0 3 3"></path></svg></span>
+</div>
+<!-- Quantidade total de água -->
+<div class="water-value">
+<strong class="big" id="water-total">
+                            0
+                        </strong>
+<span> ml</span>
+</div>
+<!-- Barra de progresso -->
+<div class="progress" hidden="" id="water-progress">
+<div id="water-bar"></div>
+</div>
+<p class="muted" id="water-caption"></p>
+<!-- Botões de registro rápido -->
+<div class="water-buttons">
+<button data-water="200">
+                            + 200 ml
+                        </button>
+<button data-water="300">
+                            + 300 ml
+                        </button>
+<button data-water="500">
+                            + 500 ml
+                        </button>
+</div>
+<!-- Opções adicionais -->
+<div class="section-head water-actions">
+<button class="text-button" id="water-custom">
+                            Outro valor
+                        </button>
+<button class="text-button" id="water-edit">
+                            Corrigir total
+                        </button>
+</div>
+</article></section><section aria-label="Acompanhamento" class="dashboard-block block-treatment" data-card="treatment"><article class="card treatment-card">
+<div class="section-head">
+<div>
+<p class="eyebrow purple-text">
+                                ACOMPANHAMENTO
+                            </p>
+<h2>Mounjaro</h2>
+</div>
+<span class="treatment-symbol"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="4" width="18" x="3" y="5"></rect><path d="M8 5V3h8v2m-4 5v7m-3-3.5h6"></path></svg></span>
+</div>
+<!-- Próxima aplicação -->
+<p id="treatment-next"></p>
+<!-- Situação da aplicação -->
+<p class="muted" id="treatment-status">
+</p>
+<button class="button secondary" id="treatment-button">
+                        Registrar aplicação
+                    </button>
+<small>
+                        Registro pessoal. Siga a prescrição do seu médico.
+                    </small>
+</article></section></div></section>
+<!-- =====================================
+                 03. TELA DE HISTÓRICO
+            ====================================== -->
+<section class="page" hidden="" id="history">
+<div class="intro">
+<p class="eyebrow">SEUS REGISTROS</p>
+<h1>Histórico</h1>
+<p>
+                        Consulte e edite qualquer dia anterior.
+                    </p>
+</div>
+<!-- Histórico gerado pelo JavaScript -->
+<div class="stack" id="history-list"></div>
+</section>
+<!-- =====================================
+                 04. TELA DE EVOLUÇÃO
+            ====================================== -->
+<section class="page" hidden="" id="evolution">
+<div class="intro">
+<p class="eyebrow">ACOMPANHAMENTO</p>
+<h1>Evolução</h1>
+<p>
+                        Veja a tendência dos seus registros,
+                        sem metas automáticas.
+                    </p>
+</div>
+<!-- =============================
+                     INDICADORES DE PESO
+                ============================== -->
+<div class="summary-grid">
+<!-- Peso inicial -->
+<article class="card metric">
+<span class="muted">Peso inicial</span>
+<strong class="big" id="initial-weight">
+                            —
+                        </strong>
+</article>
+<!-- Peso recente -->
+<article class="card metric">
+<span class="muted">Peso recente</span>
+<strong class="big" id="latest-weight">
+                            —
+                        </strong>
+</article>
+<!-- Variação em quilogramas -->
+<article class="card metric">
+<span class="muted">Variação em kg</span>
+<strong class="big" id="weight-change">
+                            —
+                        </strong>
+</article>
+<!-- Variação percentual -->
+<article class="card metric">
+<span class="muted">
+                            Variação percentual
+                        </span>
+<strong class="big" id="weight-pct">
+                            —
+                        </strong>
+</article>
+</div>
+<!-- =============================
+                     GRÁFICO DE PESO
+                ============================== -->
+<article class="card chart-card">
+<div class="section-head">
+<h2>Gráfico de peso</h2>
+<select aria-label="Período do gráfico" id="chart-period">
+<option value="30">30 dias</option>
+<option value="90">90 dias</option>
+<option value="all">Tudo</option>
+</select>
+</div>
+<!-- Gráfico gerado pelo JavaScript -->
+<div id="chart"></div>
+</article><article class="card chart-card nutrition-card"><div class="section-head"><div><p class="eyebrow">REGISTROS DIÁRIOS</p><h2>Nutrição e hidratação</h2></div><select aria-label="Período do histórico nutricional" id="nutrition-period"><option value="7">7 dias</option><option value="30">30 dias</option></select></div><div aria-label="Indicador" class="chart-switch" role="group"><button aria-pressed="true" data-nutri="kcal" type="button">Calorias</button><button aria-pressed="false" data-nutri="protein" type="button">Proteínas</button><button aria-pressed="false" data-nutri="water" type="button">Água</button></div><div id="nutrition-chart"></div><small>Somente valores registrados; refeições sem cálculo não entram no total.</small></article>
+<!-- =============================
+                     RELATÓRIO SEMANAL
+                ============================== -->
+<div class="section-head heading">
+<h2>Relatório semanal</h2>
+</div>
+<p class="muted">
+                    Semanas de segunda a domingo.
+                    Compara a última pesagem de cada semana
+                    com a última da semana anterior.
+                </p>
+<div class="stack" id="weekly-list"></div>
+<!-- =============================
+                     HISTÓRICO DE PESAGENS
+                ============================== -->
+<div class="section-head heading">
+<h2>Pesagens registradas</h2>
+</div>
+<div class="stack" id="weight-history"></div>
+</section>
+<!-- =====================================
+                 05. TELA DE CONFIGURAÇÕES
+            ====================================== -->
+<section class="page" hidden="" id="settings">
+<div class="intro">
+<p class="eyebrow">PERSONALIZE</p>
+<h1>Ajustes</h1>
+<p>Seus dados ficam neste dispositivo.</p>
+</div><article class="card appearance-card"><p class="eyebrow">EVOLUA STUDIO</p><h2>Aparência</h2><p class="muted">Personalize a interface. Seus registros não são alterados.</p><div aria-label="Tema" class="theme-grid" role="group"><button data-theme-choice="tech" type="button"><span class="theme-swatch tech-swatch"><i></i><i></i><i></i></span><strong>Dark Tech</strong><small>Grafite e verde</small></button><button data-theme-choice="fitness" type="button"><span class="theme-swatch fitness-swatch"><i></i><i></i><i></i></span><strong>Fitness</strong><small>Preto e cores vivas</small></button><button data-theme-choice="aurora" type="button"><span class="theme-swatch aurora-swatch"><i></i><i></i><i></i></span><strong>Aurora</strong><small>Azul e violeta</small></button></div><label class="appearance-label">Cor de destaque<select id="accent-choice"><option value="default">Padrão do tema</option><option value="mint">Verde menta</option><option value="blue">Azul elétrico</option><option value="violet">Violeta</option><option value="orange">Laranja</option><option value="pink">Rosa</option></select></label><div class="toggle-list"><label class="switch-row"><span><strong>Efeito de vidro</strong><small>Transparência e desfoque</small></span><input id="glass-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Animações</strong><small>Transições e microinterações</small></span><input id="motion-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Tela de abertura</strong><small>Identidade animada ao iniciar</small></span><input id="splash-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Modo compacto</strong><small>Menos espaço entre os cards</small></span><input id="compact-choice" role="switch" type="checkbox"/></label></div><p class="muted" hidden="" id="appearance-warning" role="status"></p></article><article class="card card-settings"><p class="eyebrow">SEU PAINEL</p><h2>Organizar cards</h2><p class="muted">Mostre, oculte ou mude a ordem dos módulos da tela inicial. Nenhum registro será apagado.</p><div class="stack" id="card-options"></div><button class="button secondary" id="reset-appearance" type="button">Restaurar aparência original do 2.0</button><small>Preferências visuais são salvas separadamente neste navegador.</small></article>
+<!-- =============================
+                     PREFERÊNCIAS
+                ============================== -->
+<article class="card">
+<h2>Preferências</h2>
+<form class="stack" id="settings-form">
+<!-- Meta de hidratação -->
+<label>
+
+                            Meta de água opcional (ml por dia)
+
+                            <input id="water-goal" max="20000" min="0" placeholder="Sem meta" step="1" type="number"/>
+</label>
+<!-- Intervalo de pesagem -->
+<label>
+
+                            Intervalo de pesagem
+
+                            <input readonly="" value="A cada 3 dias"/>
+</label>
+<!-- Dia da aplicação -->
+<label>
+
+                            Dia de aplicação
+
+                            <input readonly="" value="Quinta-feira"/>
+</label>
+<button class="button primary">
+                            Salvar preferências
+                        </button>
+</form>
+</article>
+<!-- =============================
+                     BANCO DE ALIMENTOS
+                ============================== -->
+<article class="card">
+<h2>Banco de alimentos</h2>
+<p class="muted">
+<span id="catalog-count"></span> alimentos no catálogo local. Adicione alimentos com valores da embalagem
+                        ou de uma tabela confiável, por 100 g.
+                    </p>
+<button class="button secondary" id="new-food">
+                        Cadastrar alimento
+                    </button>
+<!-- Alimentos personalizados -->
+<div class="stack" id="custom-foods"></div>
+<small>
+                        Valores genéricos aproximados. A base complementar não foi validada item a item contra a TACO. O preparo, óleo e molhos
+                        podem alterar os resultados.
+                    </small>
+</article>
+<!-- =============================
+                     BACKUP E PRIVACIDADE
+                ============================== -->
+<article class="card">
+<h2>Backup e privacidade</h2>
+<p class="muted">
+                        Exporte seus registros antes de trocar de
+                        aparelho, limpar os dados ou reinstalar.
+                        O arquivo contém dados pessoais de saúde;
+                        guarde em local privado.
+                    </p>
+<div class="stack">
+<!-- Exportar dados -->
+<button class="button secondary" id="export">
+                            Exportar backup JSON
+                        </button>
+<!-- Restaurar dados -->
+<button class="button secondary" id="import">
+                            Restaurar backup JSON
+                        </button>
+<input accept=".json,application/json" hidden="" id="import-file" type="file"/>
+<!-- Apagar armazenamento -->
+<button class="button danger" id="reset">
+                            Apagar todos os dados
+                        </button>
+</div>
+</article>
+<!-- =============================
+                     SOBRE O APLICATIVO
+                ============================== -->
+<article class="card">
+<h2>Sobre</h2>
+<p class="muted">
+                        Evolua v2.0 · HTML, CSS, JavaScript e
+                        LocalStorage. Sem conta, anúncios ou
+                        envio de dados. Avisos funcionam dentro
+                        do app; não são notificações em segundo plano.
+                    </p>
+<p class="muted">
+                        Este diário não substitui acompanhamento
+                        médico ou nutricional.
+                    </p>
+</article>
+</section>
+</main>
+<!-- =========================================
+             06. MENU DE NAVEGAÇÃO INFERIOR
+        ========================================== -->
+<nav aria-label="Navegação principal" class="bottom-nav"><div class="sidebar-brand"><span class="logo"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"></path></svg></span><div><strong>Evolua<span>.</span></strong><small>SEU DIÁRIO PESSOAL</small></div></div>
+<!-- Dashboard -->
+<button class="active" data-tab="home">
+<span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg></span>
+
+                Início
+
+            </button>
+<!-- Histórico -->
+<button data-tab="history">
+<span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="3" width="18" x="3" y="5"></rect><path d="M16 3v4M8 3v4M3 11h18m-13 4h2m4 0h2"></path></svg></span>
+
+                Histórico
+
+            </button>
+<!-- Evolução -->
+<button data-tab="evolution">
+<span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 3v18h18M7 15l5-5 4 3 5-7m-5 0h5v5"></path></svg></span>
+
+                Evolução
+
+            </button>
+<!-- Configurações -->
+<button data-tab="settings">
+<span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.2 1.6 1.2-2 3.4-1.9-.7-.2.1-1.9 1-.3 2h-4l-.3-2-1.9-1-.2-.1-1.9.7-2-3.4L6 15.2v-2.4l-1.6-1.2 2-3.4 1.9.7 2.2-1.2.3-2h4l.3 2 2.2 1.2 1.9-.7 2 3.4-1.6 1.2z" transform="translate(0 -2)"></path></svg></span>
+
+                Ajustes
+
+            </button>
+<div class="sidebar-footer"><i></i> Dados neste dispositivo <small>EVOLUA / 2.0</small></div></nav>
+</div>
+<!-- =============================================
+         07. JANELA DE REGISTRO — MODAL
+    ============================================== -->
+<dialog id="modal">
+<form id="modal-form">
+<!-- Cabeçalho do modal -->
+<div class="section-head">
+<h2 id="modal-title"></h2>
+<button aria-label="Fechar" class="icon-button" id="close-modal" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+</div>
+<!-- Data do registro -->
+<p class="muted" id="modal-date"></p>
+<!-- Conteúdo dinâmico do formulário -->
+<div class="stack" id="modal-body"></div>
+<!-- Mensagens de erro -->
+<div class="error" id="modal-error" role="alert">
+</div>
+<!-- Botões de ação -->
+<div class="modal-actions">
+<button class="button secondary" id="cancel-modal" type="button">
+                    Cancelar
+                </button>
+<button class="button primary" id="save-modal" type="submit">
+                    Salvar
+                </button>
+</div>
+</form>
+</dialog>
+<!-- =============================================
+         08. MENSAGENS TEMPORÁRIAS — TOAST
+    ============================================== -->
+<div aria-live="polite" id="toast" role="status">
+</div>
+</body>
+</html>
