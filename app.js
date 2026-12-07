@@ -97,7 +97,8 @@ const fresh = () => ({
     days: {},
     foods: [],
     settings: {
-        waterGoal: 0
+        waterGoal: 0,
+        name: ''
     }
 });
 
@@ -204,6 +205,10 @@ const isNumber = (n, min = 0, max = 1e7) => {
 };
 
 
+const normalizeName = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
+const validName = value => typeof value === 'string' && value.length <= 60 && normalizeName(value).length > 0;
+const profileName = () => normalizeName(state.settings.name);
+
 // ==================================================
 // 03. VALIDAÇÃO DE BACKUPS
 // ==================================================
@@ -220,7 +225,8 @@ function validBackup(x) {
         Array.isArray(x.days) ||
         !Array.isArray(x.foods) ||
         !x.settings ||
-        !isNumber(x.settings.waterGoal, 0, 20000)
+        !isNumber(x.settings.waterGoal, 0, 20000) ||
+        (x.settings.name !== undefined && x.settings.name !== '' && !validName(x.settings.name))
     ) {
         return false;
     }
@@ -594,6 +600,7 @@ function switchTab(tab) {
 // ==================================================
 
 function renderHome() {
+    $('hero-greeting').textContent = profileName() ? `Olá, ${profileName()}!` : 'Seu diário pessoal';
 
     const d = getDay(selected);
 
@@ -1224,6 +1231,7 @@ function renderChart(w) {
 // ==================================================
 
 function renderSettings() {
+    $('profile-name').value = profileName();
 
     $('water-goal').value =
         state.settings.waterGoal || '';
@@ -1972,6 +1980,41 @@ $('new-food').onclick = openFood;
 // 19. PREFERÊNCIAS
 // ==================================================
 
+// Primeiro acesso: somente nome, sem descartar registros anteriores.
+function showWelcome() {
+    if (profileName() || storageBlocked || $('welcome').open) return;
+    $('welcome-existing').hidden = !(Object.keys(state.days).length || state.foods.length);
+    $('welcome-name').value = '';
+    $('welcome-error').textContent = '';
+    $('welcome').showModal();
+}
+function saveProfileName(value) {
+    const name = normalizeName(value);
+    if (!validName(name)) return false;
+    const next = clone();
+    next.settings.name = name;
+    return persist(next);
+}
+$('welcome').addEventListener('cancel', e => e.preventDefault());
+$('welcome-form').onsubmit = e => {
+    e.preventDefault();
+    const name = normalizeName($('welcome-name').value);
+    if (!validName(name)) { $('welcome-error').textContent = 'Informe um nome de até 60 caracteres.'; return; }
+    if (!saveProfileName(name)) { $('welcome-error').textContent = 'Não foi possível salvar. Verifique o armazenamento do navegador e tente novamente.'; return; }
+    $('welcome').close();
+    render();
+    toast('Bem-vindo ao seu diário!');
+};
+$('profile-form').onsubmit = e => {
+    e.preventDefault();
+    const name = normalizeName($('profile-name').value);
+    if (!validName(name)) { $('profile-error').textContent = 'Informe um nome de até 60 caracteres.'; return; }
+    if (!saveProfileName(name)) { $('profile-error').textContent = 'Não foi possível salvar o nome.'; return; }
+    $('profile-error').textContent = '';
+    render();
+    toast('Nome atualizado.');
+};
+
 $('settings-form').onsubmit = e => {
 
     e.preventDefault();
@@ -2069,11 +2112,13 @@ $('import-file').onchange = async e => {
             )
         ) {
 
+            x.settings.name = profileName() || normalizeName(x.settings.name);
             if (persist(x, true)) {
 
                 render();
 
                 toast('Backup restaurado.');
+                showWelcome();
             }
         }
 
@@ -2092,15 +2137,18 @@ $('reset').onclick = () => {
 
     if (
         confirm(
-            'Apagar definitivamente todos os registros deste dispositivo? Faça um backup antes.'
+            'Apagar definitivamente todos os registros e a meta de hidratação deste navegador? Seu nome e aparência serão mantidos. Faça um backup antes.'
         )
     ) {
 
-        if (persist(fresh(), true)) {
+        const next = fresh();
+        next.settings.name = profileName();
+        if (persist(next, true)) {
 
             render();
 
-            toast('Dados apagados.');
+            toast('Registros apagados.');
+            showWelcome();
         }
     }
 };
@@ -2134,6 +2182,7 @@ document.addEventListener('visibilitychange', () => {
 // Inicializa o aplicativo.
 
 render();
+showWelcome();
 
 
 // Registra o Service Worker para funcionamento offline.

@@ -15,18 +15,19 @@
 <link href="style.css" rel="stylesheet"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="assets/icon-192.png" rel="apple-touch-icon"/>
+<link href="assets/icon-192.png" rel="icon" type="image/png"/>
 <script defer="" src="foods-extra.js"></script>
 <script defer="" src="meal-tools.js"></script>
-<script defer="" src="app.js"></script>
-<link href="visual.css" rel="stylesheet"/><script defer="" src="visual.js"></script></head>
-<body><div aria-hidden="true" class="splash" hidden="" id="splash"><div class="splash-mark"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"></path></svg></div><strong>Evolua<span>.</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small><div class="splash-line"></div></div>
+<script defer="" src="app.js?v=4"></script>
+<link href="visual.css?v=4" rel="stylesheet"/><script defer="" src="visual.js"></script></head>
+<body><div aria-hidden="true" class="splash" hidden="" id="splash"><div class="splash-mark"><img alt="" aria-hidden="true" class="logo-image logo-image--splash" src="assets/logo.png"/></div><strong>Evolua<span>.</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small><div class="splash-line"></div></div>
 <div class="shell">
 <!-- =========================================
              01. CABEÇALHO
         ========================================== -->
 <header class="top">
 <div class="brand">
-<span aria-hidden="true" class="logo"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"></path></svg></span>
+<span aria-hidden="true" class="logo"><img alt="" aria-hidden="true" class="logo-image" src="assets/logo.png"/></span>
 <div>
 <strong>Evolua<span>.</span></strong>
 <small>MEU DIÁRIO PESSOAL</small>
@@ -43,7 +44,7 @@
             ====================================== -->
 <section class="page" id="home">
 <!-- Apresentação -->
-<div class="intro hero"><div class="hero-copy"><p class="eyebrow"><span class="live-dot"></span> SEU ESPAÇO PESSOAL</p><h1>Um dia de cada vez<span>.</span></h1><p>Acompanhe sua rotina, do seu jeito.</p></div><div class="hero-date"><span>DATA SELECIONADA</span><strong id="hero-date">—</strong><button class="text-button" data-tab="settings">Personalizar <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button></div></div>
+<div class="intro hero"><div class="hero-copy"><p class="eyebrow"><span class="live-dot"></span> SEU ESPAÇO PESSOAL</p><h1 id="hero-greeting">Seu diário pessoal</h1><p>Acompanhe sua rotina, do seu jeito.</p></div><div class="hero-date"><span>DATA SELECIONADA</span><strong id="hero-date">—</strong><button class="text-button" data-tab="settings">Personalizar <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button></div></div>
 <!-- =============================
                      CALENDÁRIO SEMANAL
                 ============================== -->
@@ -291,7 +292,7 @@
 <p class="eyebrow">PERSONALIZE</p>
 <h1>Ajustes</h1>
 <p>Seus dados ficam neste dispositivo.</p>
-</div><article class="card appearance-card"><p class="eyebrow">EVOLUA STUDIO</p><h2>Aparência</h2><p class="muted">Personalize a interface. Seus registros não são alterados.</p><div aria-label="Tema" class="theme-grid" role="group"><button data-theme-choice="tech" type="button"><span class="theme-swatch tech-swatch"><i></i><i></i><i></i></span><strong>Dark Tech</strong><small>Grafite e verde</small></button><button data-theme-choice="fitness" type="button"><span class="theme-swatch fitness-swatch"><i></i><i></i><i></i></span><strong>Fitness</strong><small>Preto e cores vivas</small></button><button data-theme-choice="aurora" type="button"><span class="theme-swatch aurora-swatch"><i></i><i></i><i></i></span><strong>Aurora</strong><small>Azul e violeta</small></button></div><label class="appearance-label">Cor de destaque<select id="accent-choice"><option value="default">Padrão do tema</option><option value="mint">Verde menta</option><option value="blue">Azul elétrico</option><option value="violet">Violeta</option><option value="orange">Laranja</option><option value="pink">Rosa</option></select></label><div class="toggle-list"><label class="switch-row"><span><strong>Efeito de vidro</strong><small>Transparência e desfoque</small></span><input id="glass-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Animações</strong><small>Transições e microinterações</small></span><input id="motion-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Tela de abertura</strong><small>Identidade animada ao iniciar</small></span><input id="splash-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Modo compacto</strong><small>Menos espaço entre os cards</small></span><input id="compact-choice" role="switch" type="checkbox"/></label></div><p class="muted" hidden="" id="appearance-warning" role="status"></p></article><article class="card card-settings"><p class="eyebrow">SEU PAINEL</p><h2>Organizar cards</h2><p class="muted">Mostre, oculte ou mude a ordem dos módulos da tela inicial. Nenhum registro será apagado.</p><div class="stack" id="card-options"></div><button class="button secondary" id="reset-appearance" type="button">Restaurar aparência original do 2.0</button><small>Preferências visuais são salvas separadamente neste navegador.</small></article>
+</div><article class="card profile-card"><p class="eyebrow">SEU PERFIL LOCAL</p><h2>Meu nome</h2><p class="muted">Um perfil por navegador, sem conta ou senha. Alterar o nome não apaga seus registros.</p><form class="stack" id="profile-form"><label for="profile-name">Como podemos chamar você?</label><input id="profile-name" type="text" maxlength="60" autocomplete="given-name" placeholder="Seu nome" required/><p class="error" id="profile-error" role="alert"></p><button class="button primary" type="submit">Salvar nome</button></form></article><article class="card appearance-card"><p class="eyebrow">EVOLUA STUDIO</p><h2>Aparência</h2><p class="muted">Personalize a interface. Seus registros não são alterados.</p><div aria-label="Tema" class="theme-grid" role="group"><button data-theme-choice="tech" type="button"><span class="theme-swatch tech-swatch"><i></i><i></i><i></i></span><strong>Dark Tech</strong><small>Grafite e verde</small></button><button data-theme-choice="fitness" type="button"><span class="theme-swatch fitness-swatch"><i></i><i></i><i></i></span><strong>Fitness</strong><small>Preto e cores vivas</small></button><button data-theme-choice="aurora" type="button"><span class="theme-swatch aurora-swatch"><i></i><i></i><i></i></span><strong>Aurora</strong><small>Azul e violeta</small></button></div><label class="appearance-label">Cor de destaque<select id="accent-choice"><option value="default">Padrão do tema</option><option value="mint">Verde menta</option><option value="blue">Azul elétrico</option><option value="violet">Violeta</option><option value="orange">Laranja</option><option value="pink">Rosa</option></select></label><div class="toggle-list"><label class="switch-row"><span><strong>Efeito de vidro</strong><small>Transparência e desfoque</small></span><input id="glass-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Animações</strong><small>Transições e microinterações</small></span><input id="motion-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Tela de abertura</strong><small>Identidade animada ao iniciar</small></span><input id="splash-choice" role="switch" type="checkbox"/></label><label class="switch-row"><span><strong>Modo compacto</strong><small>Menos espaço entre os cards</small></span><input id="compact-choice" role="switch" type="checkbox"/></label></div><p class="muted" hidden="" id="appearance-warning" role="status"></p></article><article class="card card-settings"><p class="eyebrow">SEU PAINEL</p><h2>Organizar cards</h2><p class="muted">Mostre, oculte ou mude a ordem dos módulos da tela inicial. Nenhum registro será apagado.</p><div class="stack" id="card-options"></div><button class="button secondary" id="reset-appearance" type="button">Restaurar aparência original do 2.0</button><small>Preferências visuais são salvas separadamente neste navegador.</small></article>
 <!-- =============================
                      PREFERÊNCIAS
                 ============================== -->
@@ -366,7 +367,7 @@
 <input accept=".json,application/json" hidden="" id="import-file" type="file"/>
 <!-- Apagar armazenamento -->
 <button class="button danger" id="reset">
-                            Apagar todos os dados
+                            Apagar registros (manter nome)
                         </button>
 </div>
 </article>
@@ -376,9 +377,8 @@
 <article class="card">
 <h2>Sobre</h2>
 <p class="muted">
-                        Evolua v2.0 · HTML, CSS, JavaScript e
-                        LocalStorage. Sem conta, anúncios ou
-                        envio de dados. Avisos funcionam dentro
+                        Evolua v2.1 · HTML, CSS, JavaScript e
+                        LocalStorage. Sem conta ou anúncios. Registros salvos localmente neste navegador. O ditado por voz pode usar o serviço do navegador. Avisos funcionam dentro
                         do app; não são notificações em segundo plano.
                     </p>
 <p class="muted">
@@ -391,7 +391,7 @@
 <!-- =========================================
              06. MENU DE NAVEGAÇÃO INFERIOR
         ========================================== -->
-<nav aria-label="Navegação principal" class="bottom-nav"><div class="sidebar-brand"><span class="logo"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 17 10 11l4 4 6-10m-6 0h6v6"></path></svg></span><div><strong>Evolua<span>.</span></strong><small>SEU DIÁRIO PESSOAL</small></div></div>
+<nav aria-label="Navegação principal" class="bottom-nav"><div class="sidebar-brand"><span class="logo"><img alt="" aria-hidden="true" class="logo-image" src="assets/logo.png"/></span><div><strong>Evolua<span>.</span></strong><small>SEU DIÁRIO PESSOAL</small></div></div>
 <!-- Dashboard -->
 <button class="active" data-tab="home">
 <span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg></span>
@@ -420,11 +420,25 @@
                 Ajustes
 
             </button>
-<div class="sidebar-footer"><i></i> Dados neste dispositivo <small>EVOLUA / 2.0</small></div></nav>
+<div class="sidebar-footer"><i></i> Dados neste dispositivo <small>EVOLUA / 2.1</small></div></nav>
 </div>
 <!-- =============================================
          07. JANELA DE REGISTRO — MODAL
     ============================================== -->
+<dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+<form id="welcome-form" class="stack">
+<div class="welcome-brand"><span class="logo" aria-hidden="true"><img alt="" aria-hidden="true" class="logo-image" src="assets/logo.png"/></span><strong>Evolua<span>.</span></strong></div>
+<p class="eyebrow">SEU ESPAÇO PESSOAL</p>
+<h2 id="welcome-title">Bem-vindo ao Evolua!</h2>
+<p id="welcome-description" class="muted">Toda evolução começa com um primeiro passo. Personalize seu diário com seu nome.</p>
+<p id="welcome-existing" class="notice" hidden>Encontramos registros neste navegador. Eles serão mantidos.</p>
+<label for="welcome-name">Como podemos chamar você?</label>
+<input id="welcome-name" type="text" maxlength="60" autocomplete="given-name" placeholder="Digite seu nome" required autofocus/>
+<p id="welcome-error" class="error" role="alert"></p>
+<button class="button primary" type="submit">Começar minha evolução →</button>
+<small class="welcome-privacy">Sem cadastro, e-mail ou senha. Seus registros ficam neste navegador.</small>
+</form>
+</dialog>
 <dialog id="modal">
 <form id="modal-form">
 <!-- Cabeçalho do modal -->

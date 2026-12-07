@@ -1,3 +1,14 @@
+EVOLUA 2.1 — PERFIL INDIVIDUAL
+=============================
+- Primeiro acesso: informe apenas o nome. Não existe cadastro, login ou senha.
+- O nome aparece na tela inicial e pode ser alterado em Ajustes > Meu nome.
+- Cada navegador/perfil de navegador e origem do site mantém seus próprios registros. Um novo navegador começa sem peso, refeições, hidratação, histórico, alimentos personalizados ou nome salvos.
+- Quem já usa o Evolua na mesma origem mantém os registros anteriores e informa o nome uma vez. Antes de atualizar, exporte um backup privado.
+- Compartilhe o endereço do site, não seu backup JSON. Não compartilhe o mesmo perfil de navegador se quiser manter os dados separados. Não há sincronização ou proteção por senha; limpar os dados do navegador pode apagar os registros.
+- Restaurar um backup substitui os registros locais, mas preserva o nome já escolhido; se ainda não houver nome, usa o do backup, quando disponível. Apagar registros mantém nome e aparência.
+- Cache offline atualizado para v4. Reabra online após publicar e recarregue para receber a nova versão.
+- Configurações fixas anteriores (pesagem a cada três dias e lembrete de aplicação às quintas) continuam como antes; não são registros pessoais salvos.
+
 EVOLUA — versão 1.1
 ===================
 

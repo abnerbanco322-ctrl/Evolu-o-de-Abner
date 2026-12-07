@@ -917,3 +917,11 @@ dialog .modal-actions {
 #parse-status:empty{display:none;}
 .confirm-food{font-size:13px;}
 @media (max-width:360px){.smart-actions{grid-template-columns:1fr;}}
+
+
+/* Logo personalizada */
+.logo,.splash-mark{overflow:hidden}
+.logo{padding:0;background:#ffffff;color:inherit}
+.logo-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.splash-mark{padding:0;background:#ffffff;color:inherit}
+.splash-mark .logo-image,.logo-image--splash{width:100%;height:100%;object-fit:cover;border-radius:inherit}
