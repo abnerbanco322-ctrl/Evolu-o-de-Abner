@@ -57,7 +57,11 @@ function load(){
       os.User.PushSubscription.addEventListener('change',()=>{if(subscribed()&&read()!=='off')try{set('on');}catch{}render();});
       os.Notifications.addEventListener('permissionChange',()=>render());
       clearTimeout(timer);loading=false;render();
-    }catch{fail('Não foi possível iniciar o OneSignal. Confira a conexão e recarregue a página.');}
+    
+    }catch(error){
+      console.error('OneSignal:', error);
+      fail('Erro OneSignal: '+(error?.message || String(error)));
+    }
   });
   script.onerror=()=>fail('Não foi possível baixar o SDK. Verifique a conexão ou bloqueadores de conteúdo.');
   document.head.append(script);
