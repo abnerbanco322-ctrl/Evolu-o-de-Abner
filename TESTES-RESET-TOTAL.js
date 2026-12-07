@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/safety.js','utf8');
+const code=source.slice(source.indexOf('function wipeLocalProfile('),source.indexOf("$('reset-total').onclick"));
+const keys=['evolua.recovery.v24','evolua.appearance.v2','evolua.device.v24','evolua.data.v1'];
+const data=new Map(keys.map(k=>[k,'dados fictícios']));data.set('outro-app','preservar');
+const storage={removeItem:k=>data.delete(k),getItem:k=>data.get(k)??null};
+let yes=false,answer=null,reloads=0,alerts=0;
+const ctx=vm.createContext({localStorage:storage,confirm:()=>yes,prompt:()=>answer,location:{reload:()=>reloads++},alert:()=>alerts++});
+vm.runInContext("const RECOVERY='evolua.recovery.v24',META='evolua.device.v24',KEY='evolua.data.v1';\n"+code,ctx);
+const run=()=>vm.runInContext('resetTotal()',ctx);
+run();assert.equal(data.size,5);assert.equal(reloads,0);
+yes=true;answer='apagar';run();assert.equal(data.size,5);assert.equal(reloads,0);
+answer='APAGAR';run();assert.equal(data.size,1);assert.equal(data.get('outro-app'),'preservar');assert.equal(reloads,1);assert.equal(alerts,0);
+for(const k of keys)data.set(k,'dados fictícios');
+storage.removeItem=()=>{};run();assert.equal(alerts,1);assert.equal(reloads,1);assert.equal(data.size,5);
+console.log('OK: confirmação, cancelamento, exclusão das quatro chaves, preservação de dados alheios e detecção de falha.');

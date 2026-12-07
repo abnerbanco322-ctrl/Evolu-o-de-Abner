@@ -1,4 +1,4 @@
-EVOLUA 2.5 — EXPERIÊNCIA DE PRIMEIRO ACESSO
+EVOLUA 2.7 — NOTIFICAÇÕES PUSH
 Após informar o nome, escolha configurar agora ou depois. O lembrete permanece até salvar as preferências ou dispensá-lo. Perfis já existentes não repetem a introdução. Nenhuma meta é obrigatória. Após apagar os registros e preferências, o lembrete volta a aparecer. O estado da introdução é salvo com os dados e incluído no backup. A chave de armazenamento permanece igual.
 
 EVOLUA 2.4 — SEGURANÇA, PRIVACIDADE E INTERFACE
@@ -73,7 +73,7 @@ DECISÕES DA VERSÃO 1
 - Relatório semanal: segunda a domingo, compara a última pesagem com a última da semana anterior. Sem dados em uma das semanas, não calcula a variação. Semana em andamento é identificada. Variação negativa = redução; positiva = aumento.
 - Quinta-feira é marcada no calendário; registro da aplicação é manual, com campo de dose conforme prescrição e observações opcionais. Não orienta dose ou alterações no tratamento.
 - Água: registro por dia e meta opcional, definida pelo usuário (sem valor recomendado automático).
-- Avisos dentro do aplicativo, sem notificações push em segundo plano.
+- Avisos locais e notificações push opcionais via OneSignal (envio manual nesta versão).
 - LocalStorage pode ser apagado pelo sistema, pelo usuário ou pela reinstalação. Exporte backups regularmente e guarde-os em local privado. Não existe sincronização automática nem criptografia adicional pelo app.
 - Dados iniciais vazios; nenhum peso, dose ou refeição fictícia é salvo.
 
@@ -131,3 +131,26 @@ VALIDAÇÃO
 - Não foi possível validar o cache offline real, o microfone nem o
   Safari/iPhone físico. O reconhecimento de voz e a lógica de dados
   continuam os da versão 1.1. Valores nutricionais são estimativas.
+
+
+NOVO NA VERSÃO 2.6
+- Ajustes > Backup: Apagar registros (TOTAL), abaixo da opção que mantém o nome.
+- Exige confirmação e digitação de APAGAR. Fecha outras abas antes de executar.
+- Remove somente as quatro chaves locais do Evolua (perfil, aparência, metadados e recuperação).
+- Reabre o primeiro acesso; não remove a instalação, os arquivos do app nem backups exportados.
+- A exclusão vale para este armazenamento do navegador; não afeta outros dispositivos.
+- Teste: node TESTES-RESET-TOTAL.js
+
+
+NOVO NA VERSÃO 2.7
+- Configurações > Notificações push: configurar, permitir e desativar.
+- SDK v16 carregado somente após escolha do usuário; inscrição por dispositivo, sem login.
+- Worker isolado em push/onesignal/OneSignalSDKWorker.js (não substituir sw.js).
+- Site de produção: https://abnerbanco322-ctrl.github.io/Evolu-o-de-Abner/
+- Para testar: publicar, acessar em janela normal, atualizar PWA, configurar e permitir notificações. No painel OneSignal, marcar o dispositivo como teste e enviar uma mensagem genérica com URL de destino do Evolua.
+- iOS 16.4+: instalar na Tela de Início e abrir o app instalado.
+- Não funciona em localhost com o App ID de produção.
+- Não há agendamento automático individual nesta versão. Os lembretes internos existentes continuam iguais.
+- Nenhuma chave REST privada no código. Nunca publicar backups pessoais.
+- OneSignal é um terceiro e processa dados técnicos da inscrição. Nenhum registro de saúde é fornecido pelas chamadas do Evolua. O SDK externo executa no contexto do site; isso amplia a superfície de confiança.
+- A exclusão total cancela a inscrição local do push, mas não é uma solicitação de exclusão de dados nos servidores OneSignal.

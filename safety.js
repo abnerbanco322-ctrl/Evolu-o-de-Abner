@@ -1,7 +1,7 @@
-/* Evolua 2.5 — segurança, backups e instalação. Sem serviços externos. */
+/* Evolua 2.7 — segurança, backups e instalação. */
 (() => {
 'use strict';
-const VERSION='2.5', META='evolua.device.v24', RECOVERY='evolua.recovery.v24';
+const VERSION='2.7', META='evolua.device.v24', RECOVERY='evolua.recovery.v24';
 const LIMIT=20*1024*1024, ITERATIONS=600000;
 const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
@@ -21,6 +21,26 @@ function beforeSave(force){
     if(!ok) console.warn('Evolua: sem espaço para a cópia de emergência.');
 }
 function clearRecovery(){try{localStorage.removeItem(RECOVERY);}catch{}refresh();}
+// Remover somente as chaves do Evolua, nunca dados de outros sites/apps.
+function wipeLocalProfile(storage){
+    const keys=[RECOVERY,'evolua.appearance.v2',META,KEY,'evolua.push.consent.v1'];
+    for(const key of keys)storage.removeItem(key);
+    if(keys.some(key=>storage.getItem(key)!==null))throw Error('Não foi possível remover todos os dados locais.');
+}
+function resetTotal(){
+    if(!confirm('Apagar TUDO deste perfil? Nome, registros, metas, preferências, aparência e cópia de emergência serão removidos. Os arquivos de backup já baixados serão mantidos. Feche outras abas do Evolua antes de continuar.'))return;
+    if(prompt('Esta ação não pode ser desfeita pelo aplicativo. Digite APAGAR para confirmar:')!=='APAGAR')return;
+    const finish=()=>{try{wipeLocalProfile(localStorage);}
+    catch{alert('A exclusão não pôde ser concluída. Alguns dados podem ter sido removidos. Verifique as permissões e tente novamente.');return;}
+    location.reload();};
+    if(typeof window!=='undefined'&&window.EvoluaPush?.requiresReset()){
+        window.EvoluaPush.reset().then(finish).catch(()=>alert('Não foi possível desativar a inscrição de notificações. Tente novamente; nenhum registro foi apagado.'));return;
+    }
+    finish();
+}
+$('reset-total').onclick=resetTotal;
+// Abas da mesma versão recarregam ao detectar a remoção do perfil.
+window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&e.key===KEY&&e.newValue===null&&e.oldValue!==null)location.reload();});
 let offlineReady=false, registration=null, installPrompt=null;
 function refresh(){
     $('backup-interval').value=state.settings.backupInterval??15;
@@ -68,7 +88,7 @@ $('request-persistence').onclick=()=>persistence(true);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('install-help').hidden=false;$('install-help').textContent='Instalação concluída.';});
 $('install-app').onclick=async()=>{const help=$('install-help');help.hidden=false;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){help.textContent='O Evolua já está aberto como aplicativo.';return;}if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();const choice=await p.userChoice;help.textContent=choice.outcome==='accepted'?'Instalação solicitada.':'Instalação cancelada.';return;}catch{}}help.textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)?'No Safari: toque em Compartilhar, depois Adicionar à Tela de Início.':'No Chrome/Edge: abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, se disponível.';};
-async function checkOffline(){try{offlineReady=!!navigator.serviceWorker?.controller&&!!registration?.active&&await caches.has('evolua-shell-v9');}catch{offlineReady=false;}refresh();}
+async function checkOffline(){try{offlineReady=!!navigator.serviceWorker?.controller&&!!registration?.active&&await caches.has('evolua-shell-v11');}catch{offlineReady=false;}refresh();}
 function offerUpdate(){ $('version-banner').hidden=false; }
 let reloading=false;
 $('update-app').onclick=()=>{if(registration?.waiting){reloading=true;registration.waiting.postMessage({type:'SKIP_WAITING'});}else location.reload();};

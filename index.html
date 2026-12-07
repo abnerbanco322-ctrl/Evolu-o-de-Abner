@@ -5,7 +5,7 @@
 <head>
 <!-- Configurações gerais -->
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.onesignal.com; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.onesignal.com https://onesignal.com; object-src 'none'; base-uri 'none'; form-action 'none'"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <!-- Configurações do PWA -->
 <meta content="#0b0e12" name="theme-color"/>
@@ -19,8 +19,8 @@
 <link href="assets/icon-192.png" rel="icon" type="image/png"/>
 <script defer="" src="foods-extra.js"></script>
 <script defer="" src="meal-tools.js"></script>
-<script defer="" src="app.js?v=9"></script>
-<link href="visual.css?v=9" rel="stylesheet"/><script defer="" src="visual.js?v=9"></script><script defer src="safety.js?v=9"></script><link rel="stylesheet" href="safety.css?v=9"/></head>
+<script defer="" src="app.js?v=11"></script>
+<link href="visual.css?v=11" rel="stylesheet"/><script defer="" src="visual.js?v=11"></script><script defer src="safety.js?v=11"></script><link rel="stylesheet" href="safety.css?v=11"/><script defer src="notifications.js?v=11"></script></head>
 <body><div aria-hidden="true" class="splash" hidden="" id="splash"><div class="splash-mark"><img alt="" aria-hidden="true" class="logo-image logo-image--splash" src="assets/logo.png"/></div><strong>Evolua<span>.</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small><div class="splash-line"></div></div>
 <div class="shell">
 <!-- =========================================
@@ -377,8 +377,11 @@
 <button class="button danger" id="reset">
                             Apagar registros (manter nome)
                         </button>
+<button class="button danger" id="reset-total" type="button">Apagar registros (TOTAL)</button>
+<small>Remove o perfil, registros, preferências, aparência e a cópia de emergência deste navegador. Backups já exportados não são apagados.</small>
 </div>
 </article>
+<article class="card" id="push-settings"><p class="eyebrow">LEMBRETES</p><h2>Notificações push</h2><div class="stack"><p class="muted">Receba lembretes gerais do Evolua mesmo com o app fechado, quando o navegador permitir. A ativação é opcional.</p><p id="push-status" role="status" class="muted" aria-live="polite">Notificações desativadas.</p><button type="button" id="push-prepare" class="button secondary">Configurar notificações</button><button type="button" id="push-enable" class="button primary" hidden>Permitir notificações</button><button type="button" id="push-disable" class="button secondary" hidden>Desativar notificações</button><small>O OneSignal recebe dados técnicos de inscrição e dispositivo. O Evolua não envia seus registros de saúde, nome ou metas ao serviço. No iPhone, instale o app na Tela de Início antes de ativar. Os lembretes automáticos individuais ainda não estão disponíveis; os envios são feitos pelo painel OneSignal.</small><small><a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener noreferrer">Política de privacidade do OneSignal</a></small></div></article>
 <article class="card"><h2>Armazenamento e instalação</h2><div class="stack"><p id="offline-status" role="status" class="muted">Verificando modo offline…</p><p id="storage-status" class="muted"></p><p id="storage-summary" class="muted private-value"></p><button id="request-persistence" class="button secondary">Solicitar armazenamento persistente</button><button id="install-app" class="button secondary">Instalar Evolua</button><p id="install-help" class="muted" hidden></p><small>O armazenamento persistente depende do navegador. A cópia local não protege contra limpeza dos dados do site. Não há sincronização entre dispositivos.</small></div></article>
 <!-- =============================
                      SOBRE O APLICATIVO
@@ -386,9 +389,8 @@
 <article class="card">
 <h2>Sobre</h2>
 <p class="muted">
-                        Evolua v2.4 · HTML, CSS, JavaScript e
-                        LocalStorage. Sem conta ou anúncios. Registros salvos localmente neste navegador. O ditado por voz pode usar o serviço do navegador. Avisos funcionam dentro
-                        do app; não são notificações em segundo plano.
+                        Evolua v2.7 · HTML, CSS, JavaScript e
+                        LocalStorage. Sem conta ou anúncios. Registros salvos localmente neste navegador. O ditado por voz pode usar o serviço do navegador. Lembretes internos continuam locais. Notificações push opcionais usam OneSignal; agendamento individual ainda não disponível.
                     </p>
 <p class="muted">
                         Este diário não substitui acompanhamento
@@ -429,7 +431,7 @@
                 Ajustes
 
             </button>
-<div class="sidebar-footer"><i></i> Dados neste dispositivo <small>EVOLUA / 2.1</small></div></nav>
+<div class="sidebar-footer"><i></i> Dados neste dispositivo <small>EVOLUA / 2.7</small></div></nav>
 </div>
 <!-- =============================================
          07. JANELA DE REGISTRO — MODAL
