@@ -5,6 +5,7 @@
 <head>
 <!-- Configurações gerais -->
 <meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <!-- Configurações do PWA -->
 <meta content="#0b0e12" name="theme-color"/>
@@ -18,8 +19,8 @@
 <link href="assets/icon-192.png" rel="icon" type="image/png"/>
 <script defer="" src="foods-extra.js"></script>
 <script defer="" src="meal-tools.js"></script>
-<script defer="" src="app.js?v=4"></script>
-<link href="visual.css?v=4" rel="stylesheet"/><script defer="" src="visual.js"></script></head>
+<script defer="" src="app.js?v=8"></script>
+<link href="visual.css?v=8" rel="stylesheet"/><script defer="" src="visual.js?v=8"></script><script defer src="safety.js?v=8"></script><link rel="stylesheet" href="safety.css?v=8"/></head>
 <body><div aria-hidden="true" class="splash" hidden="" id="splash"><div class="splash-mark"><img alt="" aria-hidden="true" class="logo-image logo-image--splash" src="assets/logo.png"/></div><strong>Evolua<span>.</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small><div class="splash-line"></div></div>
 <div class="shell">
 <!-- =========================================
@@ -33,11 +34,14 @@
 <small>MEU DIÁRIO PESSOAL</small>
 </div>
 </div>
-<button aria-label="Configurações" class="icon-button" data-tab="settings"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.2 1.6 1.2-2 3.4-1.9-.7-.2.1-1.9 1-.3 2h-4l-.3-2-1.9-1-.2-.1-1.9.7-2-3.4L6 15.2v-2.4l-1.6-1.2 2-3.4 1.9.7 2.2-1.2.3-2h4l.3 2 2.2 1.2 1.9-.7 2 3.4-1.6 1.2z" transform="translate(0 -2)"></path></svg></button>
+<button id="privacy-toggle" type="button" class="icon-button" aria-label="Ocultar dados pessoais" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path id="privacy-slash" d="M3 3l18 18" hidden/></svg></button><button aria-label="Configurações" class="icon-button" data-tab="settings"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.2 1.6 1.2-2 3.4-1.9-.7-.2.1-1.9 1-.3 2h-4l-.3-2-1.9-1-.2-.1-1.9.7-2-3.4L6 15.2v-2.4l-1.6-1.2 2-3.4 1.9.7 2.2-1.2.3-2h4l.3 2 2.2 1.2 1.9-.7 2 3.4-1.6 1.2z" transform="translate(0 -2)"></path></svg></button>
 </header>
 <!-- Aviso de armazenamento -->
 <div class="notice" hidden="" id="storage-warning" role="alert">
 </div>
+<div id="version-banner" class="notice utility-banner" hidden><span>Nova versão disponível.</span><button class="text-button" id="update-app">Atualizar agora</button></div>
+<div id="backup-banner" class="notice utility-banner" hidden><span>Hora de guardar uma cópia dos seus registros.</span><button class="text-button" data-tab="settings">Abrir configurações</button><button class="text-button" id="dismiss-backup">Lembrar amanhã</button></div>
+<div id="privacy-banner" class="notice" hidden>Modo privacidade ativo. Use o olho para revelar seus dados e voltar a registrar.</div>
 <main>
 <!-- =====================================
                  02. TELA INICIAL — DASHBOARD
@@ -67,7 +71,7 @@
                 ============================== -->
 
 <!-- =============================
-                     ACOMPANHAMENTO DO MOUNJARO
+                     ACOMPANHAMENTO DO PESO
                 ============================== -->
 
 <div class="dashboard-grid" id="dashboard-grid"><section aria-label="Calendário" class="dashboard-block block-calendar" data-card="calendar"><div class="card calendar">
@@ -91,7 +95,7 @@
 <h2>Visão geral</h2>
 <span class="muted" id="selected-label">
 </span>
-</div><div class="daily-rings"><svg aria-label="Acompanhamento dos registros do dia" class="rings-svg" id="daily-rings-svg" role="img" viewbox="0 0 128 128"><circle class="ring-track" cx="64" cy="64" r="51"></circle><circle class="ring-value ring-meals" cx="64" cy="64" id="ring-meals" pathlength="100" r="51" stroke-dasharray="0 100"></circle><circle class="ring-track water-track" cx="64" cy="64" r="35"></circle><circle class="ring-value ring-water" cx="64" cy="64" id="ring-water" pathlength="100" r="35" stroke-dasharray="0 100"></circle><text class="ring-center" id="ring-count" x="64" y="62">0/4</text><text class="ring-sub" x="64" y="76">registros</text></svg><div class="ring-legend"><div><i class="legend-dot meals-dot"></i><span>Refeições<strong id="ring-meal-label">0 de 4 registradas</strong></span></div><div><i class="legend-dot water-dot"></i><span>Hidratação<strong id="ring-water-label">Sem meta</strong></span></div><small>Anéis de acompanhamento, não de desempenho.</small></div></div><div class="summary-grid">
+</div><div class="daily-rings"><svg aria-label="Acompanhamento dos registros do dia" class="rings-svg" id="daily-rings-svg" role="img" viewbox="0 0 128 128"><circle class="ring-track" cx="64" cy="64" r="51"></circle><circle class="ring-value ring-meals" cx="64" cy="64" id="ring-meals" pathlength="100" r="51" stroke-dasharray="0 100"></circle><circle class="ring-track water-track" cx="64" cy="64" r="35"></circle><circle class="ring-value ring-water" cx="64" cy="64" id="ring-water" pathlength="100" r="35" stroke-dasharray="0 100"></circle><circle class="ring-track protein-track" cx="64" cy="64" r="19"></circle><circle class="ring-value ring-protein" cx="64" cy="64" id="ring-protein" pathLength="100" r="19" stroke-dasharray="100 100" stroke-dashoffset="100"></circle><text class="ring-center" id="ring-count" x="64" y="62">0/4</text><text class="ring-sub" x="64" y="76">registros</text></svg><div class="ring-legend"><div><i class="legend-dot meals-dot"></i><span>Refeições<strong id="ring-meal-label">0 de 4 registradas</strong></span></div><div><i class="legend-dot water-dot"></i><span>Hidratação<strong id="ring-water-label">Sem meta</strong></span></div><div><i class="legend-dot protein-dot"></i><span>Proteína<strong id="ring-protein-label">Sem meta</strong></span></div><small>Valores estimados; metas pessoais opcionais.</small></div></div><div class="summary-grid">
 <!-- Último peso registrado -->
 <article class="card metric">
 <span class="metric-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><path d="M7 9a6 6 0 0 1 10 0m-5 3 2-4"></path></svg></span>
@@ -166,18 +170,20 @@
                             Corrigir total
                         </button>
 </div>
-</article></section><section aria-label="Acompanhamento" class="dashboard-block block-treatment" data-card="treatment"><article class="card treatment-card">
+</article></section><section aria-label="Acompanhamento do Peso" class="dashboard-block block-treatment" data-card="treatment"><article class="card treatment-card">
 <div class="section-head">
 <div>
 <p class="eyebrow purple-text">
                                 ACOMPANHAMENTO
                             </p>
-<h2>Mounjaro</h2>
+<h2>Acompanhamento do Peso</h2>
 </div>
 <span class="treatment-symbol"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="4" width="18" x="3" y="5"></rect><path d="M8 5V3h8v2m-4 5v7m-3-3.5h6"></path></svg></span>
 </div>
+<div class="goal-summary"><small id="home-objective">Sem objetivo definido</small><strong id="home-weight-goal">—</strong><p id="home-goal-detail" class="muted"></p><button class="text-button" data-tab="settings">Editar meta e preferências</button></div>
+<div id="treatment-section" class="application-section" hidden><h3 id="medication-label">Registro de aplicação</h3>
 <!-- Próxima aplicação -->
-<p id="treatment-next"></p>
+<p id="treatment-next"></p><div id="cycle-timeline" class="cycle-timeline" hidden><strong>Ciclo semanal registrado</strong><div id="cycle-days" class="cycle-days"></div><small id="cycle-caption"></small></div>
 <!-- Situação da aplicação -->
 <p class="muted" id="treatment-status">
 </p>
@@ -186,7 +192,7 @@
                     </button>
 <small>
                         Registro pessoal. Siga a prescrição do seu médico.
-                    </small>
+                    </small></div><div id="past-treatment" hidden><button class="text-button" id="past-treatment-button">Consultar aplicação registrada neste dia</button></div>
 </article></section></div></section>
 <!-- =====================================
                  03. TELA DE HISTÓRICO
@@ -249,6 +255,7 @@
                         </strong>
 </article>
 </div>
+<article class="card goal-evolution"><p class="eyebrow">META PESSOAL</p><h2>Minha meta de peso</h2><div class="goal-summary"><small id="evolution-objective"></small><strong id="evolution-goal">—</strong><p id="evolution-goal-detail" class="muted"></p><button class="text-button" data-tab="settings">Editar meta</button></div></article>
 <!-- =============================
                      GRÁFICO DE PESO
                 ============================== -->
@@ -297,32 +304,25 @@
                      PREFERÊNCIAS
                 ============================== -->
 <article class="card">
-<h2>Preferências</h2>
+<p class="eyebrow">SUAS ESCOLHAS</p><h2>Preferências pessoais</h2>
+<p class="muted">Defina suas próprias metas e lembretes. Todos são opcionais.</p>
 <form class="stack" id="settings-form">
-<!-- Meta de hidratação -->
-<label>
-
-                            Meta de água opcional (ml por dia)
-
-                            <input id="water-goal" max="20000" min="0" placeholder="Sem meta" step="1" type="number"/>
-</label>
-<!-- Intervalo de pesagem -->
-<label>
-
-                            Intervalo de pesagem
-
-                            <input readonly="" value="A cada 3 dias"/>
-</label>
-<!-- Dia da aplicação -->
-<label>
-
-                            Dia de aplicação
-
-                            <input readonly="" value="Quinta-feira"/>
-</label>
-<button class="button primary">
-                            Salvar preferências
-                        </button>
+<div class="preference-group"><h3>Objetivo e peso</h3>
+<label for="weight-objective">Objetivo pessoal</label><select id="weight-objective"><option value="">Sem objetivo definido</option><option value="lose">Perder peso</option><option value="gain">Ganhar peso</option><option value="maintain">Manter peso</option></select>
+<label for="weight-goal">Meta de peso (kg)</label><input id="weight-goal" type="number" min="1" max="1000" step="any" placeholder="Sem meta"/><small>Informe somente se desejar uma referência pessoal. O app não sugere metas.</small>
+<label for="weight-interval">Intervalo de pesagem (dias)</label><input id="weight-interval" type="number" min="1" step="1" placeholder="Sem intervalo"/><small>Qualquer número inteiro positivo de dias. A contagem recomeça após a última pesagem.</small>
+<label class="switch-row"><span><strong>Lembrete de pesagem</strong><small>Aviso no painel e marcação no calendário</small></span><input id="weight-reminder-enabled" type="checkbox" role="switch"/></label>
+</div>
+<div class="preference-group"><h3>Hidratação</h3><label for="water-goal">Meta de água (ml por dia)</label><input id="water-goal" type="number" min="0" max="20000" step="1" placeholder="Sem meta"/><small>Deixe em branco ou 0 para não definir uma meta.</small></div>
+<div class="preference-group"><h3>Proteína</h3><label for="protein-goal">Meta pessoal de proteína (g por dia)</label><input id="protein-goal" type="number" min="0" max="1000" step="any" placeholder="Sem meta"/><small>Opcional. Informe somente a meta que você definiu com orientação adequada.</small></div><div class="preference-group"><h3>Acompanhamento do Peso</h3>
+<label class="switch-row"><span><strong>Utilizo medicamento para acompanhamento do peso</strong><small>Ative para exibir os controles de aplicações. Opcional. Desativar não apaga aplicações anteriores.</small></span><input id="treatment-enabled" type="checkbox" role="switch"/></label>
+<div id="application-preferences" class="stack" hidden>
+<label for="medication-name">Nome do medicamento (opcional)</label><input id="medication-name" maxlength="100" type="text" placeholder="Ex.: nome do medicamento"/>
+<label for="treatment-day">Dia da aplicação</label><select id="treatment-day"><option value="">Sem dia definido</option><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option></select>
+<label class="switch-row"><span><strong>Lembrete de aplicação</strong><small>Aviso no painel e marcação no calendário</small></span><input id="treatment-reminder-enabled" type="checkbox" role="switch"/></label>
+<small>Registre o dia conforme a prescrição. Alterar esta preferência não modifica o tratamento nem os registros anteriores.</small>
+</div></div>
+<p id="settings-error" class="error" role="alert"></p><button class="button primary" type="submit">Salvar preferências</button>
 </form>
 </article>
 <!-- =============================
@@ -352,32 +352,38 @@
 <p class="muted">
                         Exporte seus registros antes de trocar de
                         aparelho, limpar os dados ou reinstalar.
-                        O arquivo contém dados pessoais de saúde;
+                        O arquivo recebe seu nome e a data e inclui suas preferências. Contém dados pessoais de saúde sem criptografia;
                         guarde em local privado.
                     </p>
 <div class="stack">
 <!-- Exportar dados -->
 <button class="button secondary" id="export">
-                            Exportar backup JSON
+                            Exportar meus dados (JSON)
                         </button>
 <!-- Restaurar dados -->
+<button class="button secondary" id="export-encrypted">Exportar backup protegido por senha</button>
+<button class="button secondary" id="export-csv">Exportar relatório CSV</button>
 <button class="button secondary" id="import">
                             Restaurar backup JSON
                         </button>
 <input accept=".json,application/json" hidden="" id="import-file" type="file"/>
+<form id="backup-reminder-form" class="stack"><label for="backup-interval">Lembrete de backup (dias)</label><input id="backup-interval" type="number" min="0" max="3650" step="1"/><small>0 desativa. Aviso dentro do app, não em segundo plano.</small><button class="button secondary" type="submit">Salvar lembrete</button></form>
+<small id="last-backup">Nenhuma exportação iniciada.</small><small>Backup criptografado: guarde a senha. Sem ela não é possível restaurar. O arquivo comum e o CSV não têm criptografia.</small>
+<button class="button secondary" id="recover-local">Restaurar cópia de emergência local</button><small id="recovery-status"></small>
 <!-- Apagar armazenamento -->
 <button class="button danger" id="reset">
                             Apagar registros (manter nome)
                         </button>
 </div>
 </article>
+<article class="card"><h2>Armazenamento e instalação</h2><div class="stack"><p id="offline-status" role="status" class="muted">Verificando modo offline…</p><p id="storage-status" class="muted"></p><p id="storage-summary" class="muted private-value"></p><button id="request-persistence" class="button secondary">Solicitar armazenamento persistente</button><button id="install-app" class="button secondary">Instalar Evolua</button><p id="install-help" class="muted" hidden></p><small>O armazenamento persistente depende do navegador. A cópia local não protege contra limpeza dos dados do site. Não há sincronização entre dispositivos.</small></div></article>
 <!-- =============================
                      SOBRE O APLICATIVO
                 ============================== -->
 <article class="card">
 <h2>Sobre</h2>
 <p class="muted">
-                        Evolua v2.1 · HTML, CSS, JavaScript e
+                        Evolua v2.4 · HTML, CSS, JavaScript e
                         LocalStorage. Sem conta ou anúncios. Registros salvos localmente neste navegador. O ditado por voz pode usar o serviço do navegador. Avisos funcionam dentro
                         do app; não são notificações em segundo plano.
                     </p>
@@ -439,6 +445,7 @@
 <small class="welcome-privacy">Sem cadastro, e-mail ou senha. Seus registros ficam neste navegador.</small>
 </form>
 </dialog>
+<dialog id="backup-dialog"><form id="backup-dialog-form" class="stack"><h2 id="backup-dialog-title"></h2><p id="backup-dialog-summary" class="muted"></p><div id="backup-password-fields" class="stack" hidden><label for="backup-password">Senha do backup</label><input id="backup-password" type="password" autocomplete="off" maxlength="256"/><div id="backup-confirm-field" hidden><label for="backup-confirm-password">Confirme a senha</label><input id="backup-confirm-password" type="password" autocomplete="off" maxlength="256"/></div></div><p id="backup-dialog-error" class="error" role="alert"></p><div class="modal-actions"><button type="button" class="button secondary" id="backup-cancel">Cancelar</button><button type="submit" class="button primary" id="backup-confirm">Continuar</button></div></form></dialog>
 <dialog id="modal">
 <form id="modal-form">
 <!-- Cabeçalho do modal -->

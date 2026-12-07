@@ -98,7 +98,17 @@ const fresh = () => ({
     foods: [],
     settings: {
         waterGoal: 0,
-        name: ''
+        proteinGoal: 0,
+        name: '',
+        weightInterval: null,
+        weightReminder: false,
+        weightGoal: null,
+        weightObjective: '',
+        treatmentEnabled: false,
+        treatmentDay: null,
+        treatmentReminder: false,
+        medicationName: '',
+        backupInterval: 15
     }
 });
 
@@ -129,9 +139,55 @@ const monday = s => {
     return addDays(s, -((parseDate(s).getDay() + 6) % 7));
 };
 
-const nextThursday = s => {
-    return addDays(s, (4 - parseDate(s).getDay() + 7) % 7);
-};
+const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+const nextWeekday = (s, day) => addDays(s, (day - parseDate(s).getDay() + 7) % 7);
+const validInterval = n => Number.isSafeInteger(n) && n > 0;
+const validWeekday = n => Number.isInteger(n) && n >= 0 && n <= 6;
+const validObjective = s => ['', 'lose', 'gain', 'maintain'].includes(s);
+const objectiveLabels = {lose:'Perder peso',gain:'Ganhar peso',maintain:'Manter peso'};
+// Datas muito distantes podem exceder o calendário representável pelo app.
+function weightDue(date, interval) {
+    if (!date || !validInterval(interval)) return null;
+    const due = addDays(date, interval);
+    return validDate(due) ? due : null;
+}
+function migrateSettings(data) {
+    const old = data.settings;
+    const days = Object.values(data.days);
+    const hasWeight = days.some(d => d.weight);
+    const hasTreatment = days.some(d => d.treatment);
+    data.settings = {...fresh().settings,
+        weightInterval: hasWeight ? 3 : null,
+        weightReminder: hasWeight,
+        treatmentEnabled: hasTreatment,
+        treatmentDay: hasTreatment ? 4 : null,
+        treatmentReminder: hasTreatment,
+        ...old};
+    return data;
+}
+function applicationDue(settings, date, hasRecord) {
+    if (!settings.treatmentEnabled || !settings.treatmentReminder || !validWeekday(settings.treatmentDay)) return null;
+    const next = nextWeekday(date, settings.treatmentDay);
+    return next === date && hasRecord ? addDays(next, 7) : next;
+}
+function goalStatus(settings, last) {
+    const goal = settings.weightGoal;
+    const objective = settings.weightObjective;
+    if (goal === null) return {value:'—', detail:'Defina uma meta opcional nos Ajustes.', progress:null};
+    if (!last) return {value:`${num(goal,1)} kg`, detail:'Registre uma pesagem para comparar com a meta.', progress:null};
+    const diff = Math.round((goal-last.weight)*1000)/1000;
+    let detail;
+    if (diff === 0) detail = objective === 'maintain' ? 'Peso registrado igual à referência.' : 'Peso registrado igual à meta.';
+    else if ((objective === 'lose' && diff > 0) || (objective === 'gain' && diff < 0)) detail = `${num(Math.abs(diff),1)} kg além da meta na direção escolhida.`;
+    else if (objective === 'lose' && diff < 0) detail = `Faltam ${num(Math.abs(diff),1)} kg para alcançar a meta.`;
+    else if (objective === 'gain' && diff > 0) detail = `Faltam ${num(Math.abs(diff),1)} kg para alcançar a meta.`;
+    else detail = `${num(Math.abs(diff),1)} kg ${diff > 0 ? 'abaixo' : 'acima'} da meta.`;
+    return {value:`${num(goal,1)} kg`, detail, progress:diff};
+}
+function backupFilename(name, date) {
+    const safe = String(name || 'Usuario').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60) || 'Usuario';
+    return `Evolua_${safe}_${date}.json`;
+}
 
 
 // Validação de datas.
@@ -224,9 +280,17 @@ function validBackup(x) {
         typeof x.days !== 'object' ||
         Array.isArray(x.days) ||
         !Array.isArray(x.foods) ||
-        !x.settings ||
+        !x.settings || typeof x.settings !== 'object' || Array.isArray(x.settings) ||
         !isNumber(x.settings.waterGoal, 0, 20000) ||
-        (x.settings.name !== undefined && x.settings.name !== '' && !validName(x.settings.name))
+        (x.settings.proteinGoal !== undefined && !isNumber(x.settings.proteinGoal, 0, 1000)) ||
+        (x.settings.backupInterval !== undefined && (!Number.isSafeInteger(x.settings.backupInterval) || x.settings.backupInterval < 0 || x.settings.backupInterval > 3650)) ||
+        (x.settings.name !== undefined && x.settings.name !== '' && !validName(x.settings.name)) ||
+        (x.settings.weightInterval != null && !validInterval(x.settings.weightInterval)) ||
+        (x.settings.weightGoal != null && !isNumber(x.settings.weightGoal, 1, 1000)) ||
+        (x.settings.weightObjective !== undefined && !validObjective(x.settings.weightObjective)) ||
+        (x.settings.treatmentDay != null && !validWeekday(x.settings.treatmentDay)) ||
+        (x.settings.medicationName !== undefined && (typeof x.settings.medicationName !== 'string' || x.settings.medicationName.length > 100)) ||
+        ['weightReminder','treatmentEnabled','treatmentReminder'].some(k => x.settings[k] !== undefined && typeof x.settings[k] !== 'boolean')
     ) {
         return false;
     }
@@ -237,8 +301,8 @@ function validBackup(x) {
     if (
         !x.foods.every(f =>
             f &&
-            typeof f.id === 'string' &&
-            typeof f.name === 'string' &&
+            typeof f.id === 'string' && f.id.length > 0 && f.id.length <= 250 &&
+            typeof f.name === 'string' && f.name.length <= 500 &&
             f.name.trim() &&
             isNumber(f.kcal, 0, 1000) &&
             isNumber(f.protein, 0, 100)
@@ -269,12 +333,13 @@ function validBackup(x) {
             (
                 typeof d.treatment.time === 'string' &&
                 typeof d.treatment.dose === 'string' &&
-                typeof d.treatment.notes === 'string'
+                typeof d.treatment.notes === 'string' &&
+                (d.treatment.medication === undefined || (typeof d.treatment.medication === 'string' && d.treatment.medication.length <= 100))
             )
         ) &&
 
         d.meals &&
-        typeof d.meals === 'object' &&
+        typeof d.meals === 'object' && !Array.isArray(d.meals) &&
 
         Object.entries(d.meals).every(([id, m]) =>
 
@@ -322,7 +387,7 @@ try {
             throw Error('Dados inválidos');
         }
 
-        state = parsed;
+        state = migrateSettings(parsed);
     }
 
 } catch (e) {
@@ -360,6 +425,7 @@ function persist(next, allow = false) {
 
     try {
 
+        globalThis.EvoluaSafety?.beforeSave(allow);
         localStorage.setItem(KEY, JSON.stringify(next));
 
         state = next;
@@ -367,6 +433,7 @@ function persist(next, allow = false) {
         storageBlocked = false;
 
         $('storage-warning').hidden = true;
+        globalThis.EvoluaSafety?.refresh();
 
         return true;
 
@@ -609,6 +676,9 @@ function renderHome() {
     const last = ws.filter(w => w.date <= today()).at(-1);
 
     const first = monday(selected);
+    const prefs = state.settings;
+    const due = weightDue(last?.date, prefs.weightInterval);
+    const scheduledWeight = prefs.weightReminder && validInterval(prefs.weightInterval) ? (last ? due : today()) : null;
 
 
     // Atualiza o mês e o dia selecionado.
@@ -654,7 +724,7 @@ function renderHome() {
                 <button
                     class="day ${key === selected ? 'selected' : ''} ${key === today() ? 'today' : ''}"
                     data-date="${key}"
-                    aria-label="${esc(longDate(key))}"
+                    aria-label="${esc(longDate(key) + (day.weight ? ' · pesagem registrada' : key === scheduledWeight ? ' · pesagem prevista' : '') + (day.treatment ? ' · aplicação registrada' : prefs.treatmentEnabled && prefs.treatmentReminder && prefs.treatmentDay === parseDate(key).getDay() && key >= today() ? ' · aplicação prevista' : ''))}"
                     aria-pressed="${key === selected}">
 
                     <small>${weekDays[i]}</small>
@@ -669,12 +739,12 @@ function renderHome() {
                             : ''}
 
                         ${day.weight
-                            ? '<i class="dot weight"></i>'
-                            : ''}
+                            ? '<i class="dot weight" title="Pesagem registrada"></i>'
+                            : key === scheduledWeight ? '<i class="dot weight planned" title="Pesagem prevista"></i>' : ''}
 
-                        ${parseDate(key).getDay() === 4 || day.treatment
-                            ? '<i class="dot med"></i>'
-                            : ''}
+                        ${day.treatment
+                            ? '<i class="dot med" title="Aplicação registrada"></i>'
+                            : prefs.treatmentEnabled && prefs.treatmentReminder && prefs.treatmentDay === parseDate(key).getDay() && key >= today() ? '<i class="dot med planned" title="Aplicação prevista"></i>' : ''}
                     </span>
 
                 </button>
@@ -707,21 +777,13 @@ function renderHome() {
     $('day-protein').textContent = t.count ? `${num(t.protein,1)} g de proteína · ${t.count}/4 refeições calculadas` : 'Sem refeições calculadas';
 
 
-    // Lembrete de pesagem a cada três dias.
-
-    const due = last
-        ? addDays(last.date, 3)
-        : today();
-
-    $('weight-reminder').hidden = false;
-
-    $('weight-reminder').textContent = last
-        ? (
-            due <= today()
-                ? `Pesagem pendente desde ${fmtDate(due)}. Registre quando puder.`
-                : `Próxima pesagem: ${longDate(due)}.`
-        )
-        : 'Registre sua primeira pesagem para iniciar o intervalo de três dias.';
+    // Lembrete opcional: o intervalo recomeça após a última pesagem registrada.
+    $('weight-reminder').hidden = !prefs.weightReminder || !validInterval(prefs.weightInterval);
+    $('weight-reminder').textContent = !last
+        ? 'Registre sua primeira pesagem para iniciar o intervalo escolhido.'
+        : !due ? 'O intervalo escolhido excede as datas disponíveis no calendário.'
+        : due < today() ? `Pesagem pendente desde ${fmtDate(due)}. Registre quando puder.`
+        : due === today() ? 'Pesagem prevista para hoje.' : `Próxima pesagem: ${longDate(due)}.`;
 
 
     // Contador de refeições.
@@ -796,26 +858,21 @@ function renderHome() {
         : 'Registre a água consumida neste dia.';
 
 
-    // Acompanhamento do Mounjaro.
-
-    const th = nextThursday(today());
-
-    const up = th === today() && getDay(th).treatment
-        ? addDays(th, 7)
-        : th;
-
-    $('treatment-next').textContent =
-        `Aplicação programada: ${longDate(up)}`;
-
+    // Acompanhamento do Peso: meta pessoal e registro de aplicação opcional.
+    const target = goalStatus(prefs,last);
+    $('home-weight-goal').textContent = target.value;
+    $('home-goal-detail').textContent = target.detail;
+    $('home-objective').textContent = objectiveLabels[prefs.weightObjective] || 'Sem objetivo definido';
+    $('treatment-section').hidden = !prefs.treatmentEnabled;
+    $('past-treatment').hidden = prefs.treatmentEnabled || !d.treatment;
+    $('medication-label').textContent = (d.treatment ? d.treatment.medication : prefs.medicationName) || 'Registro de aplicação';
+    const up = applicationDue(prefs,today(),!!getDay(today()).treatment);
+    $('treatment-next').hidden = !up;
+    $('treatment-next').textContent = up ? `Aplicação prevista: ${longDate(up)}` : '';
     $('treatment-status').textContent = d.treatment
         ? `Aplicação registrada às ${d.treatment.time || '—'}${d.treatment.dose ? ' · ' + d.treatment.dose : ''}`
-        : parseDate(selected).getDay() === 4
-            ? 'Quinta-feira · sem confirmação de aplicação'
-            : 'Nenhuma aplicação registrada neste dia.';
-
-    $('treatment-button').textContent = d.treatment
-        ? 'Editar aplicação do dia'
-        : 'Registrar aplicação neste dia';
+        : 'Nenhuma aplicação registrada neste dia.';
+    $('treatment-button').textContent = d.treatment ? 'Editar aplicação do dia' : 'Registrar aplicação neste dia';
 
 
     // Bloqueia registros em datas futuras.
@@ -825,6 +882,7 @@ function renderHome() {
     [
         'add-weight',
         'treatment-button',
+        'past-treatment-button',
         'water-custom',
         'water-edit'
 
@@ -919,6 +977,10 @@ function renderEvolution() {
     const last = w.at(-1);
 
 
+    const target = goalStatus(state.settings,last);
+    $('evolution-goal').textContent = target.value;
+    $('evolution-goal-detail').textContent = target.detail;
+    $('evolution-objective').textContent = objectiveLabels[state.settings.weightObjective] || 'Sem objetivo definido';
     // Indicadores gerais de peso.
 
     $('initial-weight').textContent = first
@@ -1233,40 +1295,29 @@ function renderChart(w) {
 function renderSettings() {
     $('profile-name').value = profileName();
 
-    $('water-goal').value =
-        state.settings.waterGoal || '';
+    const p = state.settings;
+    $('water-goal').value = p.waterGoal || '';
+    $('protein-goal').value = p.proteinGoal || '';
+    $('weight-goal').value = p.weightGoal ?? '';
+    $('weight-objective').value = p.weightObjective;
+    $('weight-interval').value = p.weightInterval ?? '';
+    $('weight-reminder-enabled').checked = p.weightReminder;
+    $('treatment-enabled').checked = p.treatmentEnabled;
+    $('treatment-day').value = p.treatmentDay ?? '';
+    $('treatment-reminder-enabled').checked = p.treatmentReminder;
+    $('medication-name').value = p.medicationName;
+    syncPreferenceFields();
 
 
     // Lista de alimentos personalizados.
 
     $('catalog-count').textContent = FOODS.length + state.foods.length;
-    $('custom-foods').innerHTML = state.foods.map(f => `
-
-        <div class="list-row">
-
-            <div>
-
-                <strong>${esc(f.name)}</strong>
-
-                <small>
-                    ${num(f.kcal, 1)} kcal ·
-                    ${num(f.protein, 1)} g proteína / 100 g
-                </small>
-
-            </div>
-
-            <button
-                class="icon-button"
-                data-delete-food="${esc(f.id)}"
-                aria-label="Remover alimento">
-
-                ×
-
-            </button>
-
-        </div>
-
-    `).join('');
+    $('custom-foods').replaceChildren(...state.foods.map(f => {
+        const row=document.createElement('div');row.className='list-row';
+        const info=document.createElement('div'), title=document.createElement('strong'), detail=document.createElement('small');
+        title.textContent=f.name;detail.textContent=`${num(f.kcal,1)} kcal · ${num(f.protein,1)} g proteína / 100 g`;
+        info.append(title,detail);const b=document.createElement('button');b.className='icon-button';b.dataset.deleteFood=f.id;b.setAttribute('aria-label','Remover alimento');b.textContent='×';row.append(info,b);return row;
+    }));
 }
 
 
@@ -1282,6 +1333,7 @@ function render() {
 
     renderSettings();
     window.EvoluaVisual?.refresh();
+    globalThis.EvoluaSafety?.refresh();
 }
 
 
@@ -1395,8 +1447,9 @@ function openWeight(date) {
             </label>
 
             <small>
-                Próxima pesagem:
-                três dias após este registro.
+                ${state.settings.weightReminder && validInterval(state.settings.weightInterval)
+                    ? `Intervalo de pesagem: ${num(state.settings.weightInterval)} dia(s) após o último registro.`
+                    : 'Sem lembrete de pesagem ativo.'}
             </small>
 
             ${old
@@ -1504,10 +1557,9 @@ function openWater(mode) {
 // ==================================================
 
 function openTreatment() {
-
     const date = selected;
-
     const old = getDay(date).treatment;
+    if (date > today() || (!state.settings.treatmentEnabled && !old)) return;
 
     const now = new Date();
 
@@ -1521,6 +1573,9 @@ function openTreatment() {
         date,
 
         `
+            <label>Nome do medicamento (opcional)
+                <input id="med-name" maxlength="100" value="${esc(old?.medication ?? (old ? '' : state.settings.medicationName))}" placeholder="Nome do medicamento">
+            </label>
             <label>
 
                 Horário
@@ -1570,6 +1625,7 @@ function openTreatment() {
 
             d.treatment = {
 
+                medication: $('med-name').value.trim(),
                 time: $('med-time').value,
 
                 dose: $('med-dose').value.trim(),
@@ -1656,8 +1712,8 @@ function openMeal(id) {
         <div class="smart-title"><strong>Alimento ${i+1}</strong><button type="button" class="icon-button" data-remove-row="${i}" aria-label="Remover alimento">×</button></div>
         <label>Buscar alimento ou preparo<input type="search" data-search="${i}" value="${esc(r.query)}" placeholder="Ex.: frango grelhado" autocomplete="off"></label>
         <label>Resultado da busca<select data-food-select="${i}">${options(r)}</select></label>
-        <div class="portion-grid"><label>Quantidade<input type="number" min="0.01" max="100000" step="any" inputmode="decimal" data-qty="${i}" value="${r.quantity??''}" placeholder="Ex.: 2"></label><label>Medida<select data-unit="${i}">${Object.entries(MealTools.units).map(([u,t])=>`<option value="${u}" ${r.unit===u?'selected':''}>${t}</option>`).join('')}</select></label></div>
-        <div class="portion-grid"><label>Peso comestível (g)<input type="number" min="0.01" max="100000" step="any" inputmode="decimal" data-grams="${i}" value="${r.grams||''}" placeholder="Informe o peso"></label><div class="row-nutri"><small id="row-factor-${i}">${factorLabel(r)}</small><strong id="row-kcal-${i}">${num(r.kcal*r.grams/100)} kcal</strong><small id="row-protein-${i}">${num(r.protein*r.grams/100,1)} g proteína</small></div></div>
+        <div class="portion-grid"><label>Quantidade<input type="number" min="0.01" max="100000" step="any" inputmode="decimal" data-qty="${i}" value="${esc(r.quantity??'')}" placeholder="Ex.: 2"></label><label>Medida<select data-unit="${i}">${Object.entries(MealTools.units).map(([u,t])=>`<option value="${u}" ${r.unit===u?'selected':''}>${t}</option>`).join('')}</select></label></div>
+        <div class="portion-grid"><label>Peso comestível (g)<input type="number" min="0.01" max="100000" step="any" inputmode="decimal" data-grams="${i}" value="${esc(r.grams||'')}" placeholder="Informe o peso"></label><div class="row-nutri"><small id="row-factor-${i}">${esc(factorLabel(r))}</small><strong id="row-kcal-${i}">${num(r.kcal*r.grams/100)} kcal</strong><small id="row-protein-${i}">${num(r.protein*r.grams/100,1)} g proteína</small></div></div>
         <div id="row-warning-${i}" class="review-warning" ${r.warning?'':'hidden'}>${esc(r.warning)}</div>
         <button type="button" class="button secondary confirm-food" data-confirm="${i}" ${r.warning?'':'hidden'}>Confirmar alimento e quantidade</button>
       </div>`).join(''):'<small>Nenhum alimento adicionado. Digite uma refeição acima ou adicione manualmente.</small>';
@@ -1908,6 +1964,7 @@ document.addEventListener('click', e => {
         ) {
 
             toast('Água registrada.');
+            window.EvoluaVisual?.waterFeedback(b, Number(d.water));
         }
 
 
@@ -1970,6 +2027,7 @@ $('water-edit').onclick = () => {
 };
 
 $('treatment-button').onclick = openTreatment;
+$('past-treatment-button').onclick = openTreatment;
 
 $('chart-period').onchange = renderEvolution;
 
@@ -2015,26 +2073,41 @@ $('profile-form').onsubmit = e => {
     toast('Nome atualizado.');
 };
 
+function syncPreferenceFields() {
+    $('application-preferences').hidden = !$('treatment-enabled').checked;
+    $('treatment-day').disabled = !$('treatment-enabled').checked;
+    $('medication-name').disabled = !$('treatment-enabled').checked;
+    $('treatment-reminder-enabled').disabled = !$('treatment-enabled').checked;
+}
+$('treatment-enabled').onchange = syncPreferenceFields;
 $('settings-form').onsubmit = e => {
-
     e.preventDefault();
-
     const goal = Number($('water-goal').value || 0);
-
-    if (!isNumber(goal, 0, 20000)) {
-        return;
-    }
-
+    const proteinGoal = Number($('protein-goal').value || 0);
+    const weightGoal = $('weight-goal').value === '' ? null : Number($('weight-goal').value);
+    const interval = $('weight-interval').value === '' ? null : Number($('weight-interval').value);
+    const day = $('treatment-day').value === '' ? null : Number($('treatment-day').value);
+    const enabled = $('treatment-enabled').checked;
+    const weightReminder = $('weight-reminder-enabled').checked;
+    const treatmentReminder = $('treatment-reminder-enabled').checked;
+    const objective = $('weight-objective').value;
+    const medicationName = $('medication-name').value.trim();
+    const error = msg => { $('settings-error').textContent = msg; };
+    if (!isNumber(proteinGoal,0,1000)) return error('Informe uma meta de proteína válida.');
+    if (!Number.isInteger(goal) || !isNumber(goal,0,20000)) return error('Informe uma meta de água válida.');
+    if (weightGoal !== null && !isNumber(weightGoal,1,1000)) return error('Informe uma meta de peso válida.');
+    if (interval !== null && !validInterval(interval)) return error('Informe um número inteiro positivo de dias.');
+    if (weightReminder && interval === null) return error('Informe o intervalo para ativar o lembrete de pesagem.');
+    if (day !== null && !validWeekday(day)) return error('Escolha um dia da semana válido.');
+    if (enabled && treatmentReminder && day === null) return error('Escolha um dia para ativar o lembrete de aplicação.');
+    if (!validObjective(objective) || medicationName.length > 100) return error('Confira as preferências informadas.');
     const next = clone();
-
-    next.settings.waterGoal = goal;
-
+    Object.assign(next.settings,{waterGoal:goal,proteinGoal,weightGoal,weightObjective:objective,weightInterval:interval,weightReminder,treatmentEnabled:enabled,treatmentDay:day,treatmentReminder,medicationName});
     if (persist(next)) {
-
+        error('');
         render();
-
         toast('Preferências salvas.');
-    }
+    } else error('Não foi possível salvar as preferências.');
 };
 
 
@@ -2044,92 +2117,7 @@ $('settings-form').onsubmit = e => {
 
 // Exporta os dados para um arquivo JSON.
 
-$('export').onclick = () => {
-
-    const blob = new Blob(
-
-        [JSON.stringify(state, null, 2)],
-
-        {
-            type: 'application/json'
-        }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-
-    a.href = url;
-
-    a.download = `evolua-backup-${today()}.json`;
-
-    document.body.append(a);
-
-    a.click();
-
-    a.remove();
-
-    setTimeout(() => {
-
-        URL.revokeObjectURL(url);
-
-    }, 1000);
-};
-
-
-// Seleciona um arquivo de backup.
-
-$('import').onclick = () => {
-
-    $('import-file').click();
-};
-
-
-// Restaura o backup selecionado.
-
-$('import-file').onchange = async e => {
-
-    const f = e.target.files[0];
-
-    e.target.value = '';
-
-    if (!f) {
-        return;
-    }
-
-    try {
-
-        const x = JSON.parse(await f.text());
-
-        if (!validBackup(x)) {
-
-            throw Error('Formato de backup inválido.');
-        }
-
-        if (
-            confirm(
-                'Restaurar este backup? Os dados atuais serão substituídos.'
-            )
-        ) {
-
-            x.settings.name = profileName() || normalizeName(x.settings.name);
-            if (persist(x, true)) {
-
-                render();
-
-                toast('Backup restaurado.');
-                showWelcome();
-            }
-        }
-
-    } catch (err) {
-
-        alert(
-            'Não foi possível restaurar: ' + err.message
-        );
-    }
-};
-
+// Exportação e restauração são tratadas em safety.js.
 
 // Apaga todos os dados do aplicativo.
 
@@ -2137,14 +2125,14 @@ $('reset').onclick = () => {
 
     if (
         confirm(
-            'Apagar definitivamente todos os registros e a meta de hidratação deste navegador? Seu nome e aparência serão mantidos. Faça um backup antes.'
+            'Apagar definitivamente todos os registros e preferências pessoais deste navegador? Seu nome e aparência serão mantidos. A cópia de emergência local também será apagada. Faça um backup antes.'
         )
     ) {
 
         const next = fresh();
         next.settings.name = profileName();
         if (persist(next, true)) {
-
+            globalThis.EvoluaSafety?.clearRecovery();
             render();
 
             toast('Registros apagados.');
@@ -2187,27 +2175,7 @@ showWelcome();
 
 // Registra o Service Worker para funcionamento offline.
 
-if (
-    'serviceWorker' in navigator &&
-    ['http:', 'https:'].includes(location.protocol)
-) {
-
-    window.addEventListener('load', () => {
-
-        navigator.serviceWorker
-
-            .register('./sw.js')
-
-            .catch(e => {
-
-                console.warn(
-                    'Modo offline indisponível:',
-                    e
-                );
-            });
-    });
-}
-
+// Registro do Service Worker e atualização em safety.js.
 
 // ==================================================
 // FIM DO ARQUIVO — EVOLUA

@@ -3,12 +3,12 @@
   'use strict';
   const el = id => document.getElementById(id);
   const key = 'evolua.appearance.v2';
-  const names = {calendar:'Calendário',overview:'Visão geral',meals:'Refeições',water:'Hidratação',treatment:'Acompanhamento'};
+  const names = {calendar:'Calendário',overview:'Visão geral',meals:'Refeições',water:'Hidratação',treatment:'Acompanhamento do Peso'};
   const order = Object.keys(names);
   const defaults = () => ({theme:'tech',accent:'default',glass:true,motion:true,splash:true,compact:false,order:[...order],hidden:[]});
-  function load(){
+  function normalizeAppearance(saved){
     const p=defaults();
-    try {const saved=JSON.parse(localStorage.getItem(key)||'null');if(!saved||typeof saved!=='object')return p;
+    try {if(!saved||typeof saved!=='object')return p;
       if(['tech','fitness','aurora'].includes(saved.theme))p.theme=saved.theme;
       if(['default','mint','blue','violet','orange','pink'].includes(saved.accent))p.accent=saved.accent;
       for(const k of ['glass','motion','splash','compact'])if(typeof saved[k]==='boolean')p[k]=saved[k];
@@ -16,6 +16,7 @@
       if(Array.isArray(saved.hidden))p.hidden=[...new Set(saved.hidden.filter(k=>order.includes(k)))].slice(0,order.length-1);
     }catch{}return p;
   }
+  function load(){try{return normalizeAppearance(JSON.parse(localStorage.getItem(key)||'null'));}catch{return defaults();}}
   let prefs=load(), nutrient='kcal', lastTab=null;
   const root=document.documentElement;
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,15 +44,25 @@
   el('reset-appearance').addEventListener('click',()=>{prefs=defaults();change();toast('Aparência restaurada.');});
   const mealIcons={breakfast:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v3m5-3v3"/>',lunch:'<path d="M5 3v7m4-7v7M3 3v5a4 4 0 0 0 8 0V3M7 12v9m12 0V3c-4 2-5 5-5 10h5"/>',snack:'<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',dinner:'<path d="M20.8 15a9 9 0 0 1-11.8-11.8A9 9 0 1 0 20.8 15zM17 3v4m-2-2h4"/>'};
   function decorateMeals(){document.querySelectorAll('#meal-list [data-meal]').forEach(b=>{const target=b.querySelector('.meal-icon');if(!target||target.querySelector('svg'))return;target.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${mealIcons[b.dataset.meal]}</svg>`;});}
+  const ringPrevious=new Map();
+  function progress(id,value,celebrate){const e=el(id);const prior=ringPrevious.get(id);e.setAttribute('stroke-dasharray','100 100');e.setAttribute('stroke-dashoffset',String(100-value));e.style.strokeDashoffset=String(100-value);e.style.opacity=value?1:0;if(celebrate&&prior!==undefined&&prior<100&&value>=100&&!reduced()&&prefs.motion){e.classList.remove('ring-pulse');void e.getBoundingClientRect();e.classList.add('ring-pulse');}ringPrevious.set(id,value);}
+  function splitUnit(e){if(!e)return;const text=e.textContent, m=text.match(/^(.+?)\s+(kg|kcal|ml|g)$/);if(!m)return;const u=document.createElement('span');u.className='metric-unit';u.textContent=' '+m[2];e.replaceChildren(document.createTextNode(m[1]),u);}
+  function renderCycle(){const box=el('cycle-timeline'),row=el('cycle-days');if(!state.settings.treatmentEnabled){box.hidden=true;return;}box.hidden=false;const last=Object.keys(state.days).filter(k=>k<=selected&&k<=today()&&state.days[k].treatment).sort().at(-1);const elapsed=last?Math.round((parseDate(selected)-parseDate(last))/86400000):null;row.replaceChildren(...Array.from({length:7},(_,i)=>{const n=document.createElement('div');n.className='cycle-day'+(elapsed!==null&&elapsed>i?' passed':elapsed===i?' current':'');n.textContent='Dia '+(i+1);if(elapsed===i)n.setAttribute('aria-current','step');return n;}));el('cycle-caption').textContent=!last?'Registre uma aplicação para visualizar a linha do tempo.':elapsed>=7?`Última aplicação registrada em ${fmtDate(last)} · ${elapsed} dias decorridos.`:`Dia ${elapsed+1} de 7 · registro de ${fmtDate(last)}. Não representa concentração ou efeito do medicamento.`;}
+  function waterFeedback(button,amount){if(!button||reduced()||!prefs.motion||root.dataset.private==='true')return;const n=document.createElement('span');n.className='water-float';n.setAttribute('aria-hidden','true');n.textContent=`+${amount} ml`;button.append(n);setTimeout(()=>n.remove(),850);}
   function refresh(){
     const d=getDay(selected), count=Object.keys(d.meals).length, goal=state.settings.waterGoal, ratio=goal?Math.min(100,(d.water||0)/goal*100):0;
     el('hero-date').textContent=longDate(selected);
-    el('ring-meals').setAttribute('stroke-dasharray',`${count/4*100} 100`);el('ring-meals').style.opacity=count?1:0;
-    el('ring-water').setAttribute('stroke-dasharray',`${ratio} 100`);el('ring-water').style.opacity=ratio?1:0;
+    const t=totalsFor(d), pg=state.settings.proteinGoal||0;
+    progress('ring-meals',count/4*100,false);
+    progress('ring-water',ratio,!!goal);
+    progress('ring-protein',pg&&t.count?Math.min(100,t.protein/pg*100):0,!!pg);
+    el('ring-protein-label').textContent=pg?`${t.count?num(t.protein,1):'—'} / ${num(pg,1)} g`:`${t.count?num(t.protein,1)+' g · ':''}sem meta`;
+    renderCycle();
+    for(const id of ['current-weight','day-calories','home-weight-goal','evolution-goal']) splitUnit(el(id));
     el('ring-count').textContent=`${count}/4`;
     el('ring-meal-label').textContent=`${count} de 4 registradas`;
     el('ring-water-label').textContent=goal?`${num(d.water||0)} / ${num(goal)} ml`:`${num(d.water||0)} ml · sem meta`;
-    el('daily-rings-svg').setAttribute('aria-label',`${count} de 4 refeições registradas. ${el('ring-water-label').textContent}`);
+    el('daily-rings-svg').setAttribute('aria-label',`${count} de 4 refeições registradas. ${el('ring-water-label').textContent}. Proteína: ${el('ring-protein-label').textContent}`);
     decorateMeals();
     if(lastTab!==activeTab){const page=el(activeTab);document.querySelectorAll('.page.enter').forEach(x=>x.classList.remove('enter'));void page.offsetWidth;page.classList.add('enter');lastTab=activeTab;}
     renderNutrition();
@@ -81,7 +92,7 @@
   }
   el('nutrition-period').onchange=renderNutrition;
   document.querySelectorAll('[data-nutri]').forEach(b=>b.onclick=()=>{nutrient=b.dataset.nutri;document.querySelectorAll('[data-nutri]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderNutrition();});
-  window.EvoluaVisual={refresh,renderWeight};
+  window.EvoluaVisual={refresh,renderWeight,waterFeedback,exportAppearance:()=>JSON.parse(JSON.stringify(prefs)),importAppearance:data=>{prefs=normalizeAppearance(data);change();}};
   apply();refresh();renderEvolution();
   if(prefs.splash&&prefs.motion&&!reduced()){el('splash').hidden=false;setTimeout(()=>{el('splash').hidden=true;},1300);}
 })();

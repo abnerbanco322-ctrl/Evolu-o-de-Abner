@@ -1,13 +1,34 @@
-EVOLUA 2.1 — PERFIL INDIVIDUAL
+EVOLUA 2.4 — SEGURANÇA, PRIVACIDADE E INTERFACE
+
+- Mantém a chave de armazenamento da versão anterior e a logo. Novos perfis iniciam sem dados, sem metas nem tratamento ativado. Antes de atualizar, exporte um backup para fora do projeto.
+- Configurações: meta opcional de proteína, meta de água e peso, intervalos e lembretes. Acompanhamento de aplicações opcional; timeline de 7 dias a partir de um registro, não representa efeito farmacológico.
+- Privacidade visual pelo botão de olho: oculta os painéis e controles sensíveis; não é criptografia do armazenamento local.
+- Backup JSON com nome e data; backup protegido opcional AES-256-GCM, PBKDF2-SHA256 (600 mil iterações), salt e IV aleatórios. Requer HTTPS/localhost. Senha mínima de 12 caracteres, sem recuperação. O arquivo protegido não inclui nome do perfil no título.
+- Prévia de restauração e cópia de emergência local (uma cópia anterior por dia, tentativa adicional antes de restaurar). A cópia não resiste à limpeza completa dos dados do site. Lembrete configurável (0 desativa), exibido ao abrir o aplicativo, não é notificação push.
+- Central de armazenamento, pedido de persistência conforme suporte do navegador, CSV protegido contra interpretação de fórmulas nos textos, instalação PWA, indicador de disponibilidade offline e aviso de atualização do service worker.
+- Política de segurança de conteúdo e escape de textos em HTML; entradas dinâmicas sensíveis usam textContent ou escape. Não é uma auditoria externa de segurança.
+- Tipografia baseada nas fontes modernas disponíveis no dispositivo (sem requisições a Google Fonts), anéis SVG com animação, pulso de meta, feedback de água, respeito à preferência por movimento reduzido.
+- Testes: node TESTES.js; node TESTES-PERFIL.js; node TESTES-PREFERENCIAS.js; node TESTES-SEGURANCA.js. Interface testada com Chromium e armazenamento simulado, sem navegação real; instalação, atualização e modo offline no dispositivo devem ser conferidos após publicação HTTPS.
+- Não apague a pasta .git ao atualizar. Copie os arquivos para a pasta existente e publique pelo GitHub Pages. Não publique backups ou relatórios pessoais no repositório.
+
+--- Documentação anterior (as regras acima prevalecem) ---
+
+EVOLUA 2.3 — METAS E PREFERÊNCIAS PESSOAIS
 =============================
 - Primeiro acesso: informe apenas o nome. Não existe cadastro, login ou senha.
 - O nome aparece na tela inicial e pode ser alterado em Ajustes > Meu nome.
 - Cada navegador/perfil de navegador e origem do site mantém seus próprios registros. Um novo navegador começa sem peso, refeições, hidratação, histórico, alimentos personalizados ou nome salvos.
 - Quem já usa o Evolua na mesma origem mantém os registros anteriores e informa o nome uma vez. Antes de atualizar, exporte um backup privado.
 - Compartilhe o endereço do site, não seu backup JSON. Não compartilhe o mesmo perfil de navegador se quiser manter os dados separados. Não há sincronização ou proteção por senha; limpar os dados do navegador pode apagar os registros.
-- Restaurar um backup substitui os registros locais, mas preserva o nome já escolhido; se ainda não houver nome, usa o do backup, quando disponível. Apagar registros mantém nome e aparência.
-- Cache offline atualizado para v4. Reabra online após publicar e recarregue para receber a nova versão.
-- Configurações fixas anteriores (pesagem a cada três dias e lembrete de aplicação às quintas) continuam como antes; não são registros pessoais salvos.
+- Restaurar um backup substitui registros, preferências e nome pelo conteúdo do arquivo. Backups antigos sem nome mantêm o nome local. Apagar registros mantém nome e aparência.
+- Cache offline atualizado para v6. Reabra online após publicar e recarregue para receber a nova versão.
+- Ajustes > Preferências pessoais: objetivo (perder, ganhar, manter ou nenhum), meta de peso opcional, intervalo de pesagem inteiro positivo, lembrete de pesagem independente, meta de hidratação e acompanhamento opcional de aplicações com nome de medicamento e dia da semana escolhidos pelo usuário.
+- Novos perfis começam sem metas, intervalo ou dia de aplicação. Para instalações anteriores sem as novas preferências, a migração mantém os lembretes antigos de três dias e quinta-feira somente quando há registros anteriores de peso e aplicação, respectivamente. Os dados anteriores não são apagados.
+- O calendário distingue registros (pontos preenchidos) de lembretes previstos (pontos vazados). A próxima pesagem é calculada a partir do último registro; os avisos são internos ao aplicativo, não notificações push. Intervalos que excedam o calendário representável são salvos, mas não geram uma data inválida.
+- Aplicações desativadas ficam ocultas em dias sem registro. Registros existentes continuam disponíveis ao selecionar o dia no histórico/calendário. Mudar a preferência não altera doses, prescrição ou histórico.
+- Backup personalizado: Evolua_Nome_AAAA-MM-DD.json; inclui registros, metas, configurações e aparência. Acentos e caracteres especiais são normalizados no nome do arquivo. O JSON não é criptografado. Não publique o backup no GitHub.
+- O texto abaixo descreve versões históricas. Em caso de divergência, valem as regras desta versão 2.3.
+- Testes: node TESTES.js, node TESTES-PERFIL.js e node TESTES-PREFERENCIAS.js. Interface testada no Chromium com HTML/JS carregados diretamente e armazenamento simulado; cache offline, download real e Safari/iPhone não foram validados.
 
 EVOLUA — versão 1.1
 ===================
