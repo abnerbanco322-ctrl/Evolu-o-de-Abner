@@ -108,7 +108,8 @@ const fresh = () => ({
         treatmentDay: null,
         treatmentReminder: false,
         medicationName: '',
-        backupInterval: 15
+        backupInterval: 15,
+        onboarding: 'new'
     }
 });
 
@@ -162,7 +163,8 @@ function migrateSettings(data) {
         treatmentEnabled: hasTreatment,
         treatmentDay: hasTreatment ? 4 : null,
         treatmentReminder: hasTreatment,
-        ...old};
+        ...old,
+        onboarding: old.onboarding ?? (normalizeName(old.name) || days.length || data.foods.length ? 'done' : 'new')};
     return data;
 }
 function applicationDue(settings, date, hasRecord) {
@@ -285,6 +287,7 @@ function validBackup(x) {
         (x.settings.proteinGoal !== undefined && !isNumber(x.settings.proteinGoal, 0, 1000)) ||
         (x.settings.backupInterval !== undefined && (!Number.isSafeInteger(x.settings.backupInterval) || x.settings.backupInterval < 0 || x.settings.backupInterval > 3650)) ||
         (x.settings.name !== undefined && x.settings.name !== '' && !validName(x.settings.name)) ||
+        (x.settings.onboarding !== undefined && !['new','pending','done','dismissed'].includes(x.settings.onboarding)) ||
         (x.settings.weightInterval != null && !validInterval(x.settings.weightInterval)) ||
         (x.settings.weightGoal != null && !isNumber(x.settings.weightGoal, 1, 1000)) ||
         (x.settings.weightObjective !== undefined && !validObjective(x.settings.weightObjective)) ||
@@ -668,6 +671,7 @@ function switchTab(tab) {
 
 function renderHome() {
     $('hero-greeting').textContent = profileName() ? `Olá, ${profileName()}!` : 'Seu diário pessoal';
+    $('setup-reminder').hidden = !profileName() || state.settings.onboarding !== 'pending' || storageBlocked;
 
     const d = getDay(selected);
 
@@ -2051,6 +2055,7 @@ function saveProfileName(value) {
     if (!validName(name)) return false;
     const next = clone();
     next.settings.name = name;
+    if (next.settings.onboarding === 'new') next.settings.onboarding = 'pending';
     return persist(next);
 }
 $('welcome').addEventListener('cancel', e => e.preventDefault());
@@ -2058,10 +2063,29 @@ $('welcome-form').onsubmit = e => {
     e.preventDefault();
     const name = normalizeName($('welcome-name').value);
     if (!validName(name)) { $('welcome-error').textContent = 'Informe um nome de até 60 caracteres.'; return; }
+    const firstSetup = state.settings.onboarding === 'new';
     if (!saveProfileName(name)) { $('welcome-error').textContent = 'Não foi possível salvar. Verifique o armazenamento do navegador e tente novamente.'; return; }
     $('welcome').close();
     render();
-    toast('Bem-vindo ao seu diário!');
+    if (firstSetup) {
+        $('setup-title').textContent = 'Prazer, ' + name + '!';
+        $('setup-intro').showModal();
+    } else toast('Bem-vindo ao seu diário!');
+};
+function openInitialPreferences() {
+    if ($('setup-intro').open) $('setup-intro').close();
+    switchTab('settings');
+    $('personal-preferences').scrollIntoView({block:'start',behavior:'instant'});
+    $('preferences-heading').focus({preventScroll:true});
+}
+$('setup-now').onclick = openInitialPreferences;
+$('setup-open').onclick = openInitialPreferences;
+$('setup-later').onclick = () => { $('setup-intro').close(); renderHome(); };
+$('setup-intro').addEventListener('cancel', () => renderHome());
+$('setup-dismiss').onclick = () => {
+    const next = clone();
+    next.settings.onboarding = 'dismissed';
+    if (persist(next)) { renderHome(); toast('Lembrete dispensado. Você pode configurar nos Ajustes quando quiser.'); }
 };
 $('profile-form').onsubmit = e => {
     e.preventDefault();
@@ -2103,6 +2127,7 @@ $('settings-form').onsubmit = e => {
     if (!validObjective(objective) || medicationName.length > 100) return error('Confira as preferências informadas.');
     const next = clone();
     Object.assign(next.settings,{waterGoal:goal,proteinGoal,weightGoal,weightObjective:objective,weightInterval:interval,weightReminder,treatmentEnabled:enabled,treatmentDay:day,treatmentReminder,medicationName});
+    if (next.settings.onboarding === 'pending' || next.settings.onboarding === 'new') next.settings.onboarding = 'done';
     if (persist(next)) {
         error('');
         render();
@@ -2131,6 +2156,7 @@ $('reset').onclick = () => {
 
         const next = fresh();
         next.settings.name = profileName();
+        if (next.settings.name) next.settings.onboarding = 'pending';
         if (persist(next, true)) {
             globalThis.EvoluaSafety?.clearRecovery();
             render();

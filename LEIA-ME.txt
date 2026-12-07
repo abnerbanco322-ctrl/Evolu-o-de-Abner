@@ -1,3 +1,6 @@
+EVOLUA 2.5 — EXPERIÊNCIA DE PRIMEIRO ACESSO
+Após informar o nome, escolha configurar agora ou depois. O lembrete permanece até salvar as preferências ou dispensá-lo. Perfis já existentes não repetem a introdução. Nenhuma meta é obrigatória. Após apagar os registros e preferências, o lembrete volta a aparecer. O estado da introdução é salvo com os dados e incluído no backup. A chave de armazenamento permanece igual.
+
 EVOLUA 2.4 — SEGURANÇA, PRIVACIDADE E INTERFACE
 
 - Mantém a chave de armazenamento da versão anterior e a logo. Novos perfis iniciam sem dados, sem metas nem tratamento ativado. Antes de atualizar, exporte um backup para fora do projeto.

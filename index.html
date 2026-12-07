@@ -19,8 +19,8 @@
 <link href="assets/icon-192.png" rel="icon" type="image/png"/>
 <script defer="" src="foods-extra.js"></script>
 <script defer="" src="meal-tools.js"></script>
-<script defer="" src="app.js?v=8"></script>
-<link href="visual.css?v=8" rel="stylesheet"/><script defer="" src="visual.js?v=8"></script><script defer src="safety.js?v=8"></script><link rel="stylesheet" href="safety.css?v=8"/></head>
+<script defer="" src="app.js?v=9"></script>
+<link href="visual.css?v=9" rel="stylesheet"/><script defer="" src="visual.js?v=9"></script><script defer src="safety.js?v=9"></script><link rel="stylesheet" href="safety.css?v=9"/></head>
 <body><div aria-hidden="true" class="splash" hidden="" id="splash"><div class="splash-mark"><img alt="" aria-hidden="true" class="logo-image logo-image--splash" src="assets/logo.png"/></div><strong>Evolua<span>.</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small><div class="splash-line"></div></div>
 <div class="shell">
 <!-- =========================================
@@ -74,7 +74,10 @@
                      ACOMPANHAMENTO DO PESO
                 ============================== -->
 
-<div class="dashboard-grid" id="dashboard-grid"><section aria-label="Calendário" class="dashboard-block block-calendar" data-card="calendar"><div class="card calendar">
+<article class="card setup-reminder" id="setup-reminder" hidden>
+<div class="setup-reminder-copy"><p class="eyebrow">PRIMEIROS PASSOS</p><h2>Personalize seu Evolua</h2><p class="muted">Defina suas metas, lembretes e preferências para acompanhar sua rotina. Tudo é opcional.</p></div>
+<div class="setup-actions"><button class="button primary" type="button" id="setup-open">Configurar preferências</button><button class="text-button" type="button" id="setup-dismiss">Dispensar lembrete</button></div>
+</article><div class="dashboard-grid" id="dashboard-grid"><section aria-label="Calendário" class="dashboard-block block-calendar" data-card="calendar"><div class="card calendar">
 <div class="section-head">
 <button aria-label="Semana anterior" class="icon-button" id="prev-week"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
 <strong id="month-label"></strong>
@@ -303,8 +306,8 @@
 <!-- =============================
                      PREFERÊNCIAS
                 ============================== -->
-<article class="card">
-<p class="eyebrow">SUAS ESCOLHAS</p><h2>Preferências pessoais</h2>
+<article class="card" id="personal-preferences">
+<p class="eyebrow">SUAS ESCOLHAS</p><h2 id="preferences-heading" tabindex="-1">Preferências pessoais</h2>
 <p class="muted">Defina suas próprias metas e lembretes. Todos são opcionais.</p>
 <form class="stack" id="settings-form">
 <div class="preference-group"><h3>Objetivo e peso</h3>
@@ -434,17 +437,27 @@
 <dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
 <form id="welcome-form" class="stack">
 <div class="welcome-brand"><span class="logo" aria-hidden="true"><img alt="" aria-hidden="true" class="logo-image" src="assets/logo.png"/></span><strong>Evolua<span>.</span></strong></div>
-<p class="eyebrow">SEU ESPAÇO PESSOAL</p>
+<p class="eyebrow">PRIMEIRO ACESSO · ETAPA 1</p>
 <h2 id="welcome-title">Bem-vindo ao Evolua!</h2>
 <p id="welcome-description" class="muted">Toda evolução começa com um primeiro passo. Personalize seu diário com seu nome.</p>
 <p id="welcome-existing" class="notice" hidden>Encontramos registros neste navegador. Eles serão mantidos.</p>
 <label for="welcome-name">Como podemos chamar você?</label>
 <input id="welcome-name" type="text" maxlength="60" autocomplete="given-name" placeholder="Digite seu nome" required autofocus/>
 <p id="welcome-error" class="error" role="alert"></p>
-<button class="button primary" type="submit">Começar minha evolução →</button>
+<button class="button primary" type="submit">Continuar →</button>
 <small class="welcome-privacy">Sem cadastro, e-mail ou senha. Seus registros ficam neste navegador.</small>
 </form>
 </dialog>
+<dialog id="setup-intro" aria-labelledby="setup-title" aria-describedby="setup-description">
+<div class="stack setup-intro-content">
+<div class="welcome-brand"><span class="logo" aria-hidden="true"><img alt="" class="logo-image" src="assets/logo.png"/></span><strong>Evolua<span>.</span></strong></div>
+<p class="eyebrow">PRIMEIRO ACESSO · ETAPA 2</p><div class="setup-progress" aria-hidden="true"><i></i><i></i></div>
+<h2 id="setup-title">Prazer!</h2><p class="muted" id="setup-description">Que tal personalizar o Evolua de acordo com seus objetivos e sua rotina? Você pode escolher:</p>
+<ul class="setup-list"><li>Objetivo e meta de peso</li><li>Intervalo de pesagem</li><li>Metas de hidratação e proteína</li><li>Acompanhamento de aplicações (opcional)</li><li>Lembretes pessoais</li><li>Aparência do aplicativo</li></ul>
+<button class="button primary" type="button" id="setup-now">Configurar minhas preferências →</button>
+<button class="button secondary" type="button" id="setup-later">Fazer isso mais tarde</button>
+<small class="welcome-privacy">Tudo é opcional. Você pode alterar suas escolhas quando quiser.</small>
+</div></dialog>
 <dialog id="backup-dialog"><form id="backup-dialog-form" class="stack"><h2 id="backup-dialog-title"></h2><p id="backup-dialog-summary" class="muted"></p><div id="backup-password-fields" class="stack" hidden><label for="backup-password">Senha do backup</label><input id="backup-password" type="password" autocomplete="off" maxlength="256"/><div id="backup-confirm-field" hidden><label for="backup-confirm-password">Confirme a senha</label><input id="backup-confirm-password" type="password" autocomplete="off" maxlength="256"/></div></div><p id="backup-dialog-error" class="error" role="alert"></p><div class="modal-actions"><button type="button" class="button secondary" id="backup-cancel">Cancelar</button><button type="submit" class="button primary" id="backup-confirm">Continuar</button></div></form></dialog>
 <dialog id="modal">
 <form id="modal-form">
