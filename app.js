@@ -2078,6 +2078,7 @@ $('welcome-form').onsubmit = e => {
 function openInitialPreferences() {
     if ($('setup-intro').open) $('setup-intro').close();
     switchTab('settings');
+    window.EvoluaSettings29?.openTarget('personal-preferences');
     $('personal-preferences').scrollIntoView({block:'start',behavior:'instant'});
     $('preferences-heading').focus({preventScroll:true});
 }

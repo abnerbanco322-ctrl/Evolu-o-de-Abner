@@ -1,0 +1,33 @@
+/* Evolua 2.9 — only settings; follows existing themes. */
+#settings .ev29-layout{display:grid;gap:20px;align-items:start;margin-top:18px;min-width:0}
+#settings .ev29-nav,#settings .ev29-content,#settings .ev29-pane{min-width:0}
+#settings .ev29-search{width:100%;margin:0 0 18px;min-height:46px;border-radius:14px}
+#settings .ev29-menu{display:grid;gap:5px}
+#settings .ev29-label{color:var(--muted);font-size:10px;font-weight:750;letter-spacing:1.4px;padding:15px 10px 4px}
+#settings .ev29-row{width:100%;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:11px;text-align:left;border-radius:14px;padding:12px;min-height:64px;transition:border-color .18s,background .18s;}
+#settings .ev29-row:hover,#settings .ev29-row.is-active{border-color:var(--accent);background:var(--surface2)}
+#settings .ev29-row.is-active{box-shadow:inset 3px 0 var(--accent)}
+#settings .ev29-row-copy{display:grid;flex:1;gap:2px;min-width:0}
+#settings .ev29-row-copy strong{font-size:14px;line-height:1.3}
+#settings .ev29-row-copy small{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#settings .ev29-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface2);color:var(--accent);font-size:21px;font-weight:700}
+#settings .ev29-chevron{color:var(--muted);font-size:22px}
+#settings .ev29-row[data-category=danger] .ev29-icon,#settings .ev29-row[data-category=danger] strong{color:var(--danger)}
+#settings .ev29-heading{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 4px}
+#settings .ev29-description{margin-bottom:16px}
+#settings .ev29-pane>.card{margin-bottom:16px;min-width:0}
+#settings .ev29-back{background:none;color:var(--accent);border:0;padding:10px 0;margin-bottom:12px;font-weight:650;text-align:left;min-height:44px}
+#settings .ev29-danger{border:1px solid var(--danger)}
+#settings .ev29-danger h2{color:var(--danger)}
+#settings .ev29-status,#settings .ev29-storage{display:grid;gap:5px;padding:14px;border:1px solid var(--line);background:var(--surface2);border-radius:14px;margin:12px 0}
+#settings .ev29-status[data-state=ok]{border-color:var(--accent)}
+#settings .ev29-status[data-state=blocked]{border-color:var(--danger)}
+#settings .ev29-storage strong{font-size:26px;color:var(--accent)}
+#settings .ev29-release{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
+#settings .ev29-autosave{color:var(--muted);font-size:11px}
+#settings a.button{text-decoration:none;text-align:center;display:block;margin-top:8px}
+@media(min-width:900px){#settings .ev29-layout{grid-template-columns:minmax(205px, 30%) minmax(0,1fr)}#settings .ev29-nav{position:sticky;top:16px}#settings .ev29-row{padding:9px;gap:8px}#settings .ev29-row-copy small{font-size:10px}#settings .ev29-icon{width:30px;height:30px}}
+@media(max-width:899px){#settings .ev29-row{min-height:68px}#settings.ev29-detail>.intro{display:none}}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=false]) #settings .ev29-pane:not([hidden]){animation:ev29-in .2s ease-out}@keyframes ev29-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){#settings .ev29-row{transition:none}}
+html[data-motion=false] #settings .ev29-row{transition:none}
