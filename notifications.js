@@ -35,35 +35,96 @@ function render(){
   say(read()==='on'?'Inscrição salva. Conecte-se ao serviço para verificar o estado.':'Notificações desativadas. Configure somente se desejar recebê-las.');
 }
 function initOptions(){return {appId:APP_ID,serviceWorkerPath:SCOPE.slice(1)+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:SCOPE},autoResubscribe:false,notifyButton:{enable:false},promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:false}]}},welcomeNotification:{disable:true},persistNotification:false,notificationClickHandlerMatch:'exact',notificationClickHandlerAction:'navigate'};}
-function load(){
-  if(os||loading||!navigator.onLine||!supportedOrigin())return;
-  if(ios()&&!installed())return render();
-  if(!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker)return render();
-  try{if(read()!=='on')set('prepared');}catch{say('Não foi possível salvar a escolha neste navegador.');return;}
-  loading=true;render();
-  let expired=false;
-  const script=document.createElement('script');script.src=SDK;script.async=true;
-  const timer=setTimeout(()=>fail('Tempo de conexão excedido. Recarregue a página e tente novamente.'),20000);
-  function fail(msg){if(expired)return;expired=true;clearTimeout(timer);loading=false;script.remove();render();say(msg);}
-  window.OneSignalDeferred=window.OneSignalDeferred||[];
-  window.OneSignalDeferred.push(async OneSignal=>{
-    if(expired)return;
-    try{
+
+function load() {
+  if (os || loading || !navigator.onLine || !supportedOrigin()) return;
+
+  if (ios() && !installed()) return render();
+
+  if (!('Notification' in window) ||
+      !('PushManager' in window) ||
+      !navigator.serviceWorker) return render();
+
+  if (load.started) {
+    location.reload();
+    return;
+  }
+
+  try {
+    if (read() !== 'on') set('prepared');
+  } catch {
+    say('Não foi possível salvar a escolha.');
+    return;
+  }
+
+  load.started = true;
+  loading = true;
+  render();
+
+  console.log('[Evolua] Carregando OneSignal...');
+
+  const script = document.createElement('script');
+  script.src = SDK;
+  script.async = true;
+
+  const timer = setTimeout(() => {
+    console.warn('[Evolua] Inicialização demorada.');
+    say('Conexão demorada. O serviço ainda está inicializando...');
+  }, 45000);
+
+  function fail(msg) {
+    clearTimeout(timer);
+    loading = false;
+    render();
+    prepare.textContent = 'Recarregar para tentar novamente';
+    say(msg);
+  }
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+  window.OneSignalDeferred.push(async OneSignal => {
+    try {
+      OneSignal.Debug?.setLogLevel?.('trace');
+
+      console.log('[Evolua] Inicializando SDK...');
+
       await OneSignal.init(initOptions());
-      if(expired)return;
-      if(!OneSignal.Notifications.isPushSupported())throw Error('Push não suportado');
-      OneSignal.Notifications.setDefaultUrl(ORIGIN+BASE);
-      os=OneSignal;
-      os.User.PushSubscription.addEventListener('change',()=>{if(subscribed()&&read()!=='off')try{set('on');}catch{}render();});
-      os.Notifications.addEventListener('permissionChange',()=>render());
-      clearTimeout(timer);loading=false;render();
-    
-    }catch(error){
-      console.error('OneSignal:', error);
-      fail('Erro OneSignal: '+(error?.message || String(error)));
+
+      console.log('[Evolua] SDK inicializado!');
+
+      if (!OneSignal.Notifications.isPushSupported()) {
+        throw new Error('Push não suportado');
+      }
+
+      OneSignal.Notifications.setDefaultUrl(ORIGIN + BASE);
+
+      os = OneSignal;
+
+      os.User.PushSubscription.addEventListener('change', () => {
+        if (subscribed() && read() !== 'off') {
+          try { set('on'); } catch {}
+        }
+        render();
+      });
+
+      os.Notifications.addEventListener(
+        'permissionChange', () => render()
+      );
+
+      clearTimeout(timer);
+      loading = false;
+      render();
+
+    } catch (error) {
+      console.error('[Evolua] Erro OneSignal:', error);
+      fail('Erro OneSignal: ' + (error?.message || String(error)));
     }
   });
-  script.onerror=()=>fail('Não foi possível baixar o SDK. Verifique a conexão ou bloqueadores de conteúdo.');
+
+  script.onerror = () => {
+    fail('Não foi possível baixar o SDK do OneSignal.');
+  };
+
   document.head.append(script);
 }
 prepare.onclick=load;
