@@ -1,7 +1,7 @@
 /* Evolua 2.7 — segurança, backups e instalação. */
 (() => {
 'use strict';
-const VERSION='2.9', META='evolua.device.v24', RECOVERY='evolua.recovery.v24';
+const VERSION='2.9.1', META='evolua.device.v24', RECOVERY='evolua.recovery.v24';
 const LIMIT=20*1024*1024, ITERATIONS=600000;
 const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
@@ -89,7 +89,7 @@ $('request-persistence').onclick=()=>persistence(true);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;$('install-help').hidden=false;$('install-help').textContent='Instalação concluída.';});
 $('install-app').onclick=async()=>{const help=$('install-help');help.hidden=false;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){help.textContent='O Evolua já está aberto como aplicativo.';return;}if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();const choice=await p.userChoice;help.textContent=choice.outcome==='accepted'?'Instalação solicitada.':'Instalação cancelada.';return;}catch{}}help.textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)?'No Safari: toque em Compartilhar, depois Adicionar à Tela de Início.':'No Chrome/Edge: abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, se disponível.';};
-async function checkOffline(){try{offlineReady=!!navigator.serviceWorker?.controller&&!!registration?.active&&await caches.has('evolua-shell-v17');}catch{offlineReady=false;}refresh();}
+async function checkOffline(){try{offlineReady=!!navigator.serviceWorker?.controller&&!!registration?.active&&await caches.has('evolua-shell-v20');}catch{offlineReady=false;}refresh();}
 function offerUpdate(){ $('version-banner').hidden=false; updateKnown=true;globalThis.EvoluaReminders?.refresh(); }
 let reloading=false;
 $('update-app').onclick=()=>{if(registration?.waiting){reloading=true;registration.waiting.postMessage({type:'SKIP_WAITING'});}else location.reload();};

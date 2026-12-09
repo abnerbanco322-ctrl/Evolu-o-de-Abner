@@ -624,6 +624,7 @@ function switchTab(tab) {
         'history',
         'evolution',
         'reminders',
+        'feedback',
         'settings'
     ];
 

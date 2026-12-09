@@ -31,3 +31,19 @@
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=false]) #settings .ev29-pane:not([hidden]){animation:ev29-in .2s ease-out}@keyframes ev29-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){#settings .ev29-row{transition:none}}
 html[data-motion=false] #settings .ev29-row{transition:none}
+
+/* Evolua 2.9.1 — feedback */
+#feedback .ev291-stars{display:flex;gap:8px;flex-wrap:wrap}
+#feedback .ev291-star{background:var(--surface2);border:1px solid var(--line);border-radius:12px;min-width:44px;min-height:44px;font-size:27px;color:var(--muted)}
+#feedback .ev291-star.chosen{color:#e9ae30;border-color:#e9ae30}
+#feedback .ev291-feedback textarea,#feedback .ev291-feedback select{width:100%}
+#feedback .ev291-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5}
+#feedback .ev291-check input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--accent)}
+#feedback .ev291-feedback a{color:var(--accent);font-size:13px}
+#ev291-home-feedback{margin-top:16px}
+
+/* Feedback como sexta aba do menu principal */
+#feedback .ev291-feedback{max-width:760px;margin-inline:auto}
+#feedback .ev291-stars{gap:6px}
+#feedback .ev291-feedback textarea{resize:vertical;min-height:120px}
+@media(max-width:999px){.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:5px;gap:2px}.bottom-nav button{min-width:0;font-size:clamp(8px,2.5vw,10px);padding-inline:0}.bottom-nav button svg{width:19px;height:19px}}

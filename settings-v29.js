@@ -22,8 +22,59 @@ const rem=btn('Abrir Central de Lembretes',()=>{switchTab('reminders');el('remin
 const privacy=node('article','card');privacy.append(node('h2','','Privacidade'),node('p','muted','Os registros ficam no navegador. O modo privacidade oculta informações na interface, mas não criptografa o armazenamento local.'));
 const privacyButton=btn('Alternar modo privacidade',()=>el('privacy-toggle')?.click());privacy.append(privacyButton,node('p','muted','Notificações opcionais usam OneSignal; não enviamos conteúdo de registros pelo teste local. Backups podem ser protegidos por senha em Dados e backup.'));
 const history=node('article','card ev29-history');history.append(node('h2','','Histórico de atualizações'));
-for(const [v,t] of [['2.9','Central de configurações responsiva, pesquisa, salvamento automático, diagnóstico push e zona de perigo.'],['2.8','Central de lembretes, filtros, horários, silêncio e novas cores.'],['2.7','Integração opcional com OneSignal.'],['2.0','Personalização visual e organização do painel.']]){const item=node('div','ev29-release');item.append(node('strong','','v'+v),node('p','muted',t));history.append(item);}
+for(const [v,t] of [['2.9.1','Feedback da comunidade, avaliações e sugestões.'],['2.9','Central de configurações responsiva, pesquisa, salvamento automático, diagnóstico push e zona de perigo.'],['2.8','Central de lembretes, filtros, horários, silêncio e novas cores.'],['2.7','Integração opcional com OneSignal.'],['2.0','Personalização visual e organização do painel.']]){const item=node('div','ev29-release');item.append(node('strong','','v'+v),node('p','muted',t));history.append(item);}
 const known=new Set([profile,appearance,panel,goals,foods,push,backup,app,about]);
+// Evolua 2.9.1 — formulário explícito; não lê dados de saúde.
+const feedback=node('article','card ev291-feedback');
+feedback.append(node('h2','','Sua opinião importa!'),node('p','muted','Ajude a melhorar o Evolua. Envie sugestões, erros, elogios ou reclamações.'));
+const form=node('form','stack'); form.id='ev291-feedback-form';
+const field=(title,control)=>{const l=node('label','',title);l.append(control);return l;};
+const stars=node('div','ev291-stars');stars.setAttribute('role','group');stars.setAttribute('aria-label','Avaliação opcional de 1 a 5 estrelas');
+let rating=0;
+const starButtons=[];
+for(let n=1;n<=5;n++){const b=btn('☆',()=>{rating=rating===n?0:n;starButtons.forEach((x,i)=>{x.textContent=i<rating?'★':'☆';x.setAttribute('aria-pressed',String(i+1===rating));x.classList.toggle('chosen',i<rating);});},'ev291-star');b.setAttribute('aria-label',n+' de 5 estrelas');b.setAttribute('aria-pressed','false');starButtons.push(b);stars.append(b);}
+form.append(node('span','muted','Avaliação (opcional)'),stars);
+const category=node('select');category.required=true;
+for(const value of ['Sugestão de melhoria','Nova funcionalidade','Relatar um erro','Elogio','Reclamação','Outros']){const o=node('option','',value);o.value=value;category.append(o);}
+const message=node('textarea');message.required=true;message.maxLength=3000;message.rows=5;message.placeholder='Conte o que podemos melhorar…';
+const count=node('small','muted','0 / 3000');message.addEventListener('input',()=>count.textContent=message.value.length+' / 3000');
+const anonymous=node('input');anonymous.type='checkbox';anonymous.defaultChecked=true;anonymous.checked=true;
+const contact=node('div','stack');contact.hidden=true;const name=node('input');name.maxLength=100;name.autocomplete='name';const email=node('input');email.type='email';email.maxLength=254;email.autocomplete='email';contact.append(field('Nome (opcional)',name),field('E-mail para resposta (opcional)',email));
+function syncContact(){contact.hidden=anonymous.checked;name.disabled=email.disabled=anonymous.checked;if(anonymous.checked){name.value='';email.value='';}}
+anonymous.addEventListener('change',syncContact);syncContact();
+const diagnostic=node('input');diagnostic.type='checkbox';
+const honey=node('input');honey.type='text';honey.name='botcheck';honey.hidden=true;honey.tabIndex=-1;honey.autocomplete='off';
+const consent=node('input');consent.type='checkbox';consent.required=true;
+const privacyLink=node('a','','Política de privacidade do Web3Forms');privacyLink.href='https://web3forms.com/privacy';privacyLink.target='_blank';privacyLink.rel='noopener noreferrer';
+const send=node('button','button primary','Enviar feedback');send.type='submit';
+const result=node('p','muted');result.setAttribute('role','status');result.setAttribute('aria-live','polite');
+const check=(control,text)=>{const l=node('label','ev291-check');l.append(control,node('span','',text));return l;};
+form.append(field('Categoria',category),field('Mensagem',message),count,check(anonymous,'Enviar sem nome e e-mail'),contact,check(diagnostic,'Incluir navegador e sistema para ajudar no diagnóstico (opcional)'),honey,node('p','muted','A mensagem será encaminhada pelo Web3Forms ao desenvolvedor por e-mail. Não inclua informações de saúde, senhas ou outros dados sensíveis. Nenhum registro do diário é anexado. O serviço pode processar metadados da conexão.'),privacyLink,check(consent,'Concordo com o envio das informações acima.'),send,result);
+feedback.append(form);
+const feedbackPage=el('feedback');if(!feedbackPage)throw Error('Aba Feedback ausente');feedbackPage.append(feedback);
+const endpoint='https://api.web3forms.com/submit';
+const accessKey="0f0da3d6-658c-441b-af80-0268ce7a627d";
+let sending=false,lastSent=0;
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(sending||!form.reportValidity())return;
+ if(!message.value.trim()){result.textContent='Escreva uma mensagem antes de enviar.';return;}
+ if(Date.now()-lastSent<60000){result.textContent='Aguarde um minuto antes de enviar outro feedback.';return;}
+ if(!navigator.onLine){result.textContent='Você está sem internet. Tente novamente quando estiver conectado.';return;}
+ if(honey.value){result.textContent='Não foi possível enviar.';return;}
+ const payload={access_key:accessKey,subject:'Evolua — novo feedback',botcheck:false,categoria:category.value,avaliacao:rating?rating+'/5':'Não informada',message:message.value.trim(),versao:'2.9.1',identificacao:anonymous.checked?'Sem nome e e-mail':'Opcional'};
+ if(!anonymous.checked){if(name.value.trim())payload.name=name.value.trim();if(email.value.trim())payload.email=email.value.trim();}
+ if(diagnostic.checked)payload.navegador=navigator.userAgent;
+ sending=true;send.disabled=true;send.textContent='Enviando…';result.textContent='';
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'omit',referrerPolicy:'strict-origin-when-cross-origin'});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok||data?.success!==true){const err=new Error('Envio não confirmado');err.httpStatus=response.status;throw err;}
+  lastSent=Date.now();form.reset();rating=0;starButtons.forEach(b=>{b.textContent='☆';b.classList.remove('chosen');b.setAttribute('aria-pressed','false');});syncContact();count.textContent='0 / 3000';result.textContent='Feedback recebido pelo serviço de envio. Obrigado por ajudar o Evolua!';
+ }catch(err){result.textContent='Não foi possível confirmar o envio. Sua mensagem foi mantida. Verifique a conexão e tente novamente; se o erro persistir, informe o desenvolvedor.';console.warn('Evolua: envio de feedback não confirmado.',err.name,err.httpStatus||'sem status HTTP');if(err.httpStatus)result.textContent+=' (HTTP '+err.httpStatus+')';}
+ finally{clearTimeout(timeout);sending=false;send.disabled=false;send.textContent='Enviar feedback';}
+});
+
 const groups=[
  ['profile','Meu perfil','Nome e identificação local','♙','PESSOAL',[profile],'nome conta cadastro'],
  ['goals','Metas e objetivos','Peso, água, proteína e preferências','◎','PESSOAL',[goals],'agua hidratacao beber liquido ml peso pesagem medicamento tratamento proteina'],
@@ -59,6 +110,7 @@ window.EvoluaSettings29={openTarget(id){const target=el(id), pane=target?.closes
 // When the main navigation reopens Settings, show the category list on phones.
 document.addEventListener('click',e=>{if(e.target.closest('button[data-tab="settings"]')){search.value='';filter();select(null);}},true);
 select(null);
+const home=el('home');if(home){const shortcut=node('article','card');shortcut.id='ev291-home-feedback';shortcut.append(node('h2','','Tem alguma sugestão?'),node('p','muted','Ajude a construir um Evolua melhor.'),btn('Enviar feedback',()=>{switchTab('feedback');}));home.append(shortcut);}
 // Autosave committed edits (change/blur), using original validation and persistence.
 for(const id of ['profile-form','settings-form','backup-reminder-form','reminder-form']){const f=el(id);if(!f)continue;const hint=node('small','ev29-autosave','Salvamento automático ao concluir uma alteração. O botão Salvar continua disponível.');f.append(hint);f.addEventListener('change',e=>{if(!e.target.matches('input,select,textarea')||!f.reportValidity())return;f.requestSubmit();});}
 // Status is mirrored from the original SDK integration. Never initialize it twice.
