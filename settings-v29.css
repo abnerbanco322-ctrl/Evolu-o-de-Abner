@@ -47,3 +47,6 @@ html[data-motion=false] #settings .ev29-row{transition:none}
 #feedback .ev291-stars{gap:6px}
 #feedback .ev291-feedback textarea{resize:vertical;min-height:120px}
 @media(max-width:999px){.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:5px;gap:2px}.bottom-nav button{min-width:0;font-size:clamp(8px,2.5vw,10px);padding-inline:0}.bottom-nav button svg{width:19px;height:19px}}
+
+/* Evolua v2.9.2 */
+#settings .ev292-share{display:grid;gap:14px} #settings .ev292-share a.button{display:block;text-align:center;text-decoration:none} #settings .ev292-share input{width:100%;min-width:0} #settings .ev292-qr-area{display:grid;justify-items:center;gap:12px;padding:12px;text-align:center} #settings .ev292-qr{display:block;width:min(220px,100%);height:auto;aspect-ratio:1;border-radius:12px;background:white} #settings .ev292-qr-area .button{width:min(100%,300px)}

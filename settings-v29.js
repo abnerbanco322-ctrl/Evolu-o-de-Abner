@@ -22,7 +22,7 @@ const rem=btn('Abrir Central de Lembretes',()=>{switchTab('reminders');el('remin
 const privacy=node('article','card');privacy.append(node('h2','','Privacidade'),node('p','muted','Os registros ficam no navegador. O modo privacidade oculta informações na interface, mas não criptografa o armazenamento local.'));
 const privacyButton=btn('Alternar modo privacidade',()=>el('privacy-toggle')?.click());privacy.append(privacyButton,node('p','muted','Notificações opcionais usam OneSignal; não enviamos conteúdo de registros pelo teste local. Backups podem ser protegidos por senha em Dados e backup.'));
 const history=node('article','card ev29-history');history.append(node('h2','','Histórico de atualizações'));
-for(const [v,t] of [['2.9.1','Feedback da comunidade, avaliações e sugestões.'],['2.9','Central de configurações responsiva, pesquisa, salvamento automático, diagnóstico push e zona de perigo.'],['2.8','Central de lembretes, filtros, horários, silêncio e novas cores.'],['2.7','Integração opcional com OneSignal.'],['2.0','Personalização visual e organização do painel.']]){const item=node('div','ev29-release');item.append(node('strong','','v'+v),node('p','muted',t));history.append(item);}
+for(const [v,t] of [['2.9.2','Open Graph, compartilhamento, QR Code local e divulgação.'],['2.9.1','Feedback da comunidade, avaliações e sugestões.'],['2.9','Central de configurações responsiva, pesquisa, salvamento automático, diagnóstico push e zona de perigo.'],['2.8','Central de lembretes, filtros, horários, silêncio e novas cores.'],['2.7','Integração opcional com OneSignal.'],['2.0','Personalização visual e organização do painel.']]){const item=node('div','ev29-release');item.append(node('strong','','v'+v),node('p','muted',t));history.append(item);}
 const known=new Set([profile,appearance,panel,goals,foods,push,backup,app,about]);
 // Evolua 2.9.1 — formulário explícito; não lê dados de saúde.
 const feedback=node('article','card ev291-feedback');
@@ -61,7 +61,7 @@ form.addEventListener('submit',async e=>{
  if(Date.now()-lastSent<60000){result.textContent='Aguarde um minuto antes de enviar outro feedback.';return;}
  if(!navigator.onLine){result.textContent='Você está sem internet. Tente novamente quando estiver conectado.';return;}
  if(honey.value){result.textContent='Não foi possível enviar.';return;}
- const payload={access_key:accessKey,subject:'Evolua — novo feedback',botcheck:false,categoria:category.value,avaliacao:rating?rating+'/5':'Não informada',message:message.value.trim(),versao:'2.9.1',identificacao:anonymous.checked?'Sem nome e e-mail':'Opcional'};
+ const payload={access_key:accessKey,subject:'Evolua — novo feedback',botcheck:false,categoria:category.value,avaliacao:rating?rating+'/5':'Não informada',message:message.value.trim(),versao:'2.9.2',identificacao:anonymous.checked?'Sem nome e e-mail':'Opcional'};
  if(!anonymous.checked){if(name.value.trim())payload.name=name.value.trim();if(email.value.trim())payload.email=email.value.trim();}
  if(diagnostic.checked)payload.navegador=navigator.userAgent;
  sending=true;send.disabled=true;send.textContent='Enviando…';result.textContent='';
@@ -75,6 +75,24 @@ form.addEventListener('submit',async e=>{
  finally{clearTimeout(timeout);sending=false;send.disabled=false;send.textContent='Enviar feedback';}
 });
 
+// Evolua v2.9.2 — compartilhamento, sem serviços externos para o QR.
+const shareCard=node('article','card ev292-share');
+shareCard.id='ev292-share';
+const shareURL='https://abnerbanco322-ctrl.github.io/Evolu-o-de-Abner/';
+const shareTitle='Evolua — Sua melhor versão começa hoje';
+const shareText='Acompanhe sua alimentação, hidratação, hábitos e evolução pessoal em um só aplicativo.';
+const shareStatus=node('p','muted');shareStatus.setAttribute('role','status');
+const shareLink=node('input');shareLink.type='url';shareLink.readOnly=true;shareLink.value=shareURL;shareLink.setAttribute('aria-label','Endereço oficial do Evolua');
+async function copyShare(){try{if(!navigator.clipboard?.writeText)throw Error('Clipboard indisponível');await navigator.clipboard.writeText(shareURL);shareStatus.textContent='Link copiado!';}catch{shareLink.focus();shareLink.select();shareStatus.textContent='Selecione e copie o link manualmente.';}}
+const shareNative=btn('Compartilhar Evolua',async()=>{if(typeof navigator.share!=='function'){await copyShare();return;}try{await navigator.share({title:shareTitle,text:shareText,url:shareURL});shareStatus.textContent='Compartilhamento concluído.';}catch(err){if(err.name!=='AbortError'){shareStatus.textContent='Não foi possível compartilhar. Use Copiar link.';}}},'button primary');
+const copyButton=btn('Copiar link',copyShare);
+const shareWA=node('a','button secondary','Compartilhar no WhatsApp');shareWA.href='https://wa.me/?text='+encodeURIComponent(shareTitle+'\n'+shareText+'\n'+shareURL);shareWA.target='_blank';shareWA.rel='noopener noreferrer';
+const qrImg=node('img','ev292-qr');qrImg.src='./assets/qr-evolua.png';qrImg.alt='QR Code para abrir o Evolua';qrImg.width=220;qrImg.height=220;
+const qrDownload=node('a','button secondary','Baixar QR Code');qrDownload.href='./assets/qr-evolua.png';qrDownload.download='qr-evolua.png';
+const shareActions=node('div','stack');shareActions.append(shareNative,copyButton,shareWA,shareLink,shareStatus);
+const qrArea=node('div','ev292-qr-area');qrArea.append(qrImg,node('small','muted','Escaneie com a câmera para abrir o Evolua.'),qrDownload);
+shareCard.append(node('h2','','Compartilhar Evolua'),node('p','muted','Convide outras pessoas a conhecer o aplicativo.'),shareActions,qrArea);
+
 const groups=[
  ['profile','Meu perfil','Nome e identificação local','♙','PESSOAL',[profile],'nome conta cadastro'],
  ['goals','Metas e objetivos','Peso, água, proteína e preferências','◎','PESSOAL',[goals],'agua hidratacao beber liquido ml peso pesagem medicamento tratamento proteina'],
@@ -84,6 +102,7 @@ const groups=[
  ['backup','Dados e backup','Exportar, importar e recuperar','▣','GERENCIAMENTO',[backup],'dados json csv senha backup restaurar'],
  ['privacy','Privacidade e segurança','Proteção e permissões','◇','GERENCIAMENTO',[privacy],'privacidade seguranca ocultar permissao'],
  ['app','Armazenamento e instalação','Espaço utilizado e modo offline','▯','GERENCIAMENTO',[app],'armazenamento espaco memoria instalar pwa offline'],
+ ['share','Compartilhar Evolua','Link, WhatsApp e QR Code','↗','INFORMAÇÕES',[shareCard],'compartilhar divulgar convite copiar link whatsapp qr code'],
  ['about','Sobre o Evolua','Versão e histórico de atualizações','ⓘ','INFORMAÇÕES',[about,history],'versao novidades atualizacoes changelog'],
  ['danger','Zona de perigo','Exclusão de registros e perfil','⚠','INFORMAÇÕES',[danger],'apagar excluir reset limpar deletar']
 ];
