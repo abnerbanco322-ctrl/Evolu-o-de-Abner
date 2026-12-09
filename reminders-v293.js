@@ -50,7 +50,55 @@ for(let i=0;i<=14;i++){const date=new Date(now);date.setDate(now.getDate()+i);da
 const sorted=[...items].sort((a,b)=>a[1]-b[1]).slice(0,200);return Promise.all(sorted.map(async([key,due])=>({slot:await hash(code+'|'+key),due})));}
 async function sync(force=false){const c=local();if(!c||working||!endpoint||!navigator.onLine||storageBlocked)return;const id=window.EvoluaPush?.subscriptionId?.();if(!id||id!==c.id){statusText='Inscrição push não confirmada neste aparelho. Desative o agendamento se mudou de dispositivo.';updateRemoteUI();return;}working=true;updateRemoteUI();try{const jobs=(await plan(c.code)).filter(j=>j.due>Date.now()+5000),signature=JSON.stringify(jobs);if(force||signature!==lastSignature||Date.now()-lastSuccess>6*3600000){const data=await api('/sync',{subscription:id,jobs},c.code);store({...c,until:data.until,count:data.count,next:data.next,syncedAt:Date.now()});lastSignature=signature;lastSuccess=Date.now();}statusText='Agendamento sincronizado. Os avisos programados podem chegar com o app fechado.';}catch(err){statusText='Sincronização não confirmada. Última programação pode continuar ativa.';console.warn('Evolua agendamento:',err.message);}finally{working=false;updateRemoteUI();}}
 function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>{updateRemoteUI();sync();},600);}
-async function enableRemote(){if(!consent.checked){statusText='Confirme a autorização antes de ativar.';updateRemoteUI();return;}const code=token.value.trim(),id=window.EvoluaPush?.subscriptionId?.();if(!/^[a-f0-9]{64}$/i.test(code)||!id){statusText='Código inválido ou push ainda não ativo.';updateRemoteUI();return;}working=true;updateRemoteUI();try{await api('/verify',{subscription:id},code);store({code,id});token.value='';lastSignature='';statusText='Dispositivo autorizado.';}catch{statusText='Não foi possível autorizar este dispositivo.';}finally{working=false;updateRemoteUI();}await sync(true);}
+
+async function enableRemote() {
+    if (!consent.checked) {
+        statusText = 'Confirme a autorização.';
+        updateRemoteUI();
+        return;
+    }
+
+    const code = token.value.trim();
+    const id = window.EvoluaPush?.subscriptionId?.();
+
+    if (code.length !== 64) {
+        statusText = 'Código com ' + code.length +
+            ' caracteres. Esperado: 64.';
+        updateRemoteUI();
+        return;
+    }
+
+    if (!/^[a-f0-9]{64}$/i.test(code)) {
+        statusText = 'Código contém caracteres inválidos.';
+        updateRemoteUI();
+        return;
+    }
+
+    if (!id) {
+        statusText = 'Inscrição OneSignal não confirmada.';
+        updateRemoteUI();
+        return;
+    }
+
+    working = true;
+    updateRemoteUI();
+
+    try {
+        await api('/verify', {subscription: id}, code);
+        store({code, id});
+        token.value = '';
+        lastSignature = '';
+        statusText = 'Dispositivo autorizado.';
+    } catch (err) {
+        statusText = 'Falha na autorização: ' + err.message;
+    } finally {
+        working = false;
+        updateRemoteUI();
+    }
+
+    await sync(true);
+}
+
 async function disableRemote(){const c=local();if(!c||working)return false;working=true;updateRemoteUI();try{await api('/pause',{},c.code);store(null);lastSignature='';statusText='Agendamento desativado no servidor.';return true;}catch{statusText='Não foi possível cancelar no servidor. Tente novamente com internet.';return false;}finally{working=false;updateRemoteUI();}}
 async function sendTest(){const c=local();if(!c||working)return;working=true;updateRemoteUI();try{await api('/test',{subscription:c.id},c.code);statusText='Teste aceito pelo OneSignal. Confira a notificação.';}catch(err){statusText='Teste não confirmado: '+err.message;}finally{working=false;updateRemoteUI();}}
 window.EvoluaReminder293={render,pauseForReset:async()=>!local()||await disableRemote()};
