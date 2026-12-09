@@ -1,0 +1,87 @@
+/* Central de lembretes v2.9.3 — usa as variáveis de tema existentes */
+#reminders .rem293-layout{display:grid;gap:16px;align-items:start;min-width:0}
+#reminders .rem293-main{display:grid;gap:14px;min-width:0}
+#reminders .rem293-nav{display:flex;gap:6px;overflow-x:auto;padding:3px 0 8px;scrollbar-width:thin}
+#reminders .rem293-tab,#reminders .rem293-small{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 13px;min-height:42px;white-space:nowrap;font-size:13px;font-weight:650}
+#reminders .rem293-tab.is-active{color:var(--accent);border-color:var(--accent);background:var(--accent-dark,var(--surface2))}
+#reminders .rem293-aside{display:grid;gap:12px;min-width:0}
+#reminders .rem293-heading{margin:0;font-size:20px}
+#reminders .rem293-toolbar{display:flex;gap:8px;align-items:start;justify-content:space-between;margin:12px 0;flex-wrap:wrap}
+#reminders .rem293-filters{flex:1;min-width:140px;color:var(--muted);font-size:13px}
+#reminders .rem293-filters summary{cursor:pointer;padding:10px 0}
+#reminders .reminder-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#reminders .reminder-stat{border:1px solid var(--line);background:var(--surface);border-radius:16px;text-align:left;padding:12px 10px;display:grid;gap:5px;min-width:0}
+#reminders .reminder-stat strong{color:var(--accent);font-size:28px;line-height:1.1}
+#reminders .reminder-stat small{font-size:11px;overflow-wrap:anywhere}
+#reminders .reminder-stat:first-child strong{color:var(--danger)}
+#reminders .reminder-stat:last-child strong{color:var(--blue,var(--accent))}
+#reminders .reminder-controls{background:transparent;border:0;box-shadow:none;padding:0}
+#reminders .reminder-item{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface);border-radius:16px;padding:14px;margin:0}
+#reminders .reminder-item[data-rem293-type=water]{border-left-color:#62a8ef}
+#reminders .reminder-item[data-rem293-type=weight]{border-left-color:#b69af2}
+#reminders .reminder-item:is([data-rem293-type=breakfast],[data-rem293-type=lunch],[data-rem293-type=snack],[data-rem293-type=dinner]){border-left-color:#e5ae68}
+#reminders .reminder-item[data-rem293-type=application]{border-left-color:var(--muted)}
+#reminders .reminder-actions{border-top:1px solid var(--line);padding-top:9px;gap:8px;flex-wrap:wrap}
+#reminders .rem293-compact .reminder-item-copy p{display:none}
+#reminders.rem293-compact .reminder-item{padding:9px 10px}
+#reminders.rem293-compact .reminder-item-copy p{display:none}
+#reminders .rem293-next,#reminders .rem293-progress,#reminders .rem293-remote{display:grid;gap:10px;min-width:0}
+#reminders .rem293-time{font-size:18px;font-weight:700;color:var(--accent)}
+#reminders progress{width:100%;height:8px;accent-color:var(--accent)}
+#reminders .rem293-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+#reminders .rem293-consent input{width:auto;flex:none;margin-top:4px}
+#reminders .rem293-id{overflow-wrap:anywhere;white-space:normal}
+#reminders #reminder-options{display:grid;gap:8px}
+#reminders .reminder-option{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+#reminders .reminder-empty{text-align:center;padding:28px 12px;background:var(--surface);border-radius:16px}
+html[data-private=true] #reminders .rem293-sensitive{display:none!important}
+@media(min-width:900px){#reminders .rem293-layout{grid-template-columns:minmax(140px, 20%) minmax(0,1fr)}#reminders .rem293-nav{flex-direction:column;position:sticky;top:12px;overflow:visible}#reminders .rem293-tab{text-align:left}#reminders .rem293-aside{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1200px){#reminders .rem293-layout{grid-template-columns:minmax(140px,18%) minmax(0,1fr) minmax(165px,23%)}#reminders .rem293-aside{grid-column:auto;grid-template-columns:1fr;position:sticky;top:12px}}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=false]) #reminders .rem293-main>article:not([hidden]){animation:rem293-in .18s ease-out}@keyframes rem293-in{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}}
+
+@media(min-width:900px){body:has(#reminders:not([hidden])) .shell{max-width:1400px}}
+#reminders .rem293-status-shortcut{text-align:left;white-space:normal}
+
+#reminders [hidden]{display:none!important}
+/* Correção de largura da Central de Lembretes */
+
+#reminders {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+}
+
+#reminders .rem293-layout {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+
+#reminders .rem293-main {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (min-width: 900px) {
+    #reminders .rem293-layout:has(.rem293-aside[hidden]) {
+        grid-template-columns: 170px minmax(0, 1fr);
+    }
+
+    #reminders #reminder-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 899px) {
+    #reminders #reminder-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+#reminders .reminder-time-label input {
+    min-width: 100px;
+}
+
+#reminders .reminder-option {
+    padding: 14px;
+}

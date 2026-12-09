@@ -22,7 +22,7 @@ const rem=btn('Abrir Central de Lembretes',()=>{switchTab('reminders');el('remin
 const privacy=node('article','card');privacy.append(node('h2','','Privacidade'),node('p','muted','Os registros ficam no navegador. O modo privacidade oculta informações na interface, mas não criptografa o armazenamento local.'));
 const privacyButton=btn('Alternar modo privacidade',()=>el('privacy-toggle')?.click());privacy.append(privacyButton,node('p','muted','Notificações opcionais usam OneSignal; não enviamos conteúdo de registros pelo teste local. Backups podem ser protegidos por senha em Dados e backup.'));
 const history=node('article','card ev29-history');history.append(node('h2','','Histórico de atualizações'));
-for(const [v,t] of [['2.9.2','Open Graph, compartilhamento, QR Code local e divulgação.'],['2.9.1','Feedback da comunidade, avaliações e sugestões.'],['2.9','Central de configurações responsiva, pesquisa, salvamento automático, diagnóstico push e zona de perigo.'],['2.8','Central de lembretes, filtros, horários, silêncio e novas cores.'],['2.7','Integração opcional com OneSignal.'],['2.0','Personalização visual e organização do painel.']]){const item=node('div','ev29-release');item.append(node('strong','','v'+v),node('p','muted',t));history.append(item);}
+for(const [v,t] of [['2.9.3','Central de lembretes responsiva e preparação do agendamento externo opcional.'],['2.9.2','Open Graph, compartilhamento, QR Code local e divulgação.'],['2.9.1','Feedback da comunidade, avaliações e sugestões.'],['2.9','Central de configurações responsiva, pesquisa, salvamento automático, diagnóstico push e zona de perigo.'],['2.8','Central de lembretes, filtros, horários, silêncio e novas cores.'],['2.7','Integração opcional com OneSignal.'],['2.0','Personalização visual e organização do painel.']]){const item=node('div','ev29-release');item.append(node('strong','','v'+v),node('p','muted',t));history.append(item);}
 const known=new Set([profile,appearance,panel,goals,foods,push,backup,app,about]);
 // Evolua 2.9.1 — formulário explícito; não lê dados de saúde.
 const feedback=node('article','card ev291-feedback');
@@ -61,7 +61,7 @@ form.addEventListener('submit',async e=>{
  if(Date.now()-lastSent<60000){result.textContent='Aguarde um minuto antes de enviar outro feedback.';return;}
  if(!navigator.onLine){result.textContent='Você está sem internet. Tente novamente quando estiver conectado.';return;}
  if(honey.value){result.textContent='Não foi possível enviar.';return;}
- const payload={access_key:accessKey,subject:'Evolua — novo feedback',botcheck:false,categoria:category.value,avaliacao:rating?rating+'/5':'Não informada',message:message.value.trim(),versao:'2.9.2',identificacao:anonymous.checked?'Sem nome e e-mail':'Opcional'};
+ const payload={access_key:accessKey,subject:'Evolua — novo feedback',botcheck:false,categoria:category.value,avaliacao:rating?rating+'/5':'Não informada',message:message.value.trim(),versao:'2.9.3',identificacao:anonymous.checked?'Sem nome e e-mail':'Opcional'};
  if(!anonymous.checked){if(name.value.trim())payload.name=name.value.trim();if(email.value.trim())payload.email=email.value.trim();}
  if(diagnostic.checked)payload.navegador=navigator.userAgent;
  sending=true;send.disabled=true;send.textContent='Enviando…';result.textContent='';

@@ -141,6 +141,7 @@ enable.onclick=async()=>{
   finally{busy=false;const message=status.textContent;render();if(!subscribed())say(message);}
 };
 async function stop(){
+  if(window.EvoluaReminder293 && !await window.EvoluaReminder293.pauseForReset())throw Error('Agendamento externo ainda ativo. Conecte-se à internet e tente novamente.');
   if(os&&sub())await sub().optOut();
   // Cancela também a inscrição no navegador, sem tocar no worker offline.
   const regs=await navigator.serviceWorker.getRegistrations();
@@ -153,7 +154,7 @@ disable.onclick=async()=>{
   catch{say('Não foi possível confirmar a desativação. Tente novamente.');}
   finally{busy=false;const message=status.textContent;render();if(!subscribed())say(message);}
 };
-window.EvoluaPush={status:()=>os?subscribed():read()==='on'?null:false,requiresReset:()=>['on','prepared'].includes(read()),reset:async()=>{await stop();}};
+window.EvoluaPush={subscriptionId:()=>subscribed()?sub()?.id:null,status:()=>os?subscribed():read()==='on'?null:false,requiresReset:()=>['on','prepared'].includes(read()),reset:async()=>{await stop();}};
 window.addEventListener('online',render);window.addEventListener('offline',render);
 render();if(read()==='on')load();
 if(globalThis.__EVOLUA_TEST__===true)window.EvoluaPushTest={initOptions,supportedOrigin,subscribed};
